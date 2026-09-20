@@ -1597,6 +1597,68 @@
             alert('Import failed: ' + err.message);
         }
     });
+
+    // ═══════════════════════════════════════════════════════════
+// KEYBOARD NAVIGATION — Left/Right arrows to move between days
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('keydown', (e) => {
+    // Skip if user is typing in an input, textarea, or contenteditable
+    const tag = (e.target.tagName || '').toLowerCase();
+    const isEditable =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        e.target.isContentEditable;
+    if (isEditable) return;
+
+    // Skip if modal/auth is open
+    if (!mainApp || mainApp.style.display === 'none') return;
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+
+        const weekDates = getWeekDatesArray(currentMonday);
+        const weekStrs = weekDates.map(d => formatYMD(d));
+        const idx = weekStrs.indexOf(selectedDateStr);
+
+        if (e.key === 'ArrowRight') {
+            if (idx === 6) {
+                // past Sunday → next week, select Monday
+                currentMonday.setDate(currentMonday.getDate() + 7);
+                currentMonday = getMonday(currentMonday);
+                const newWeek = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
+                selectedDateStr = newWeek[0];
+            } else {
+                selectedDateStr = weekStrs[idx + 1] || weekStrs[0];
+            }
+        } else {
+            if (idx === 0) {
+                // before Monday → previous week, select Sunday
+                currentMonday.setDate(currentMonday.getDate() - 7);
+                currentMonday = getMonday(currentMonday);
+                const newWeek = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
+                selectedDateStr = newWeek[6];
+            } else {
+                selectedDateStr = weekStrs[idx - 1] || weekStrs[0];
+            }
+        }
+
+        renderCalendar();
+        renderTodoList();
+
+        // Smooth-scroll selected card into view (for narrow screens)
+        setTimeout(() => {
+            const active = document.querySelector('.day-card.active');
+            if (active && active.scrollIntoView) {
+                active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }, 50);
+    }
+
+    // Optional bonus: 'T' key jumps to today
+    if (e.key === 't' || e.key === 'T') {
+        goTodayWeek();
+    }
+});
 </script>
 </body>
 </html>
