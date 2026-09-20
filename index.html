@@ -32,186 +32,227 @@
             padding: 1.2rem;
         }
 
+        /* ─── AUTH SCREEN ─── */
+        .auth-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: linear-gradient(145deg, #eef2f9, #dce8f0);
+            display: flex; align-items: center; justify-content: center;
+            padding: 1rem;
+        }
+        .auth-overlay.hidden { display: none; }
+        .auth-card {
+            background: white; border-radius: 2rem; padding: 2rem 1.8rem;
+            max-width: 400px; width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+        .auth-card h2 {
+            font-size: 1.8rem; font-weight: 400; font-style: italic;
+            color: #2c3e66; margin-bottom: 0.3rem;
+        }
+        .auth-card h2 i { color: #3b82f6; }
+        .auth-subtitle { font-size: 0.8rem; color: #5b6e8c; margin-bottom: 1.5rem; }
+        .auth-card input {
+            width: 100%; padding: 12px 16px; margin-bottom: 10px;
+            border: 1px solid #cbd5e1; border-radius: 50px;
+            font-family: inherit; font-size: 0.9rem;
+            background: #fafcff;
+        }
+        .auth-card input:focus {
+            outline: none; border-color: #3b82f6; background: white;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        .auth-card button {
+            width: 100%; padding: 12px; border-radius: 50px;
+            font-weight: 600; cursor: pointer; font-family: inherit;
+            font-size: 0.9rem; border: none; transition: 0.15s;
+        }
+        .auth-card .btn-primary { background: #1e3c72; color: white; }
+        .auth-card .btn-primary:hover { background: #0e2a4f; }
+        .auth-card .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+        .auth-card .btn-secondary {
+            background: #eef2f9; color: #1e3a5f; margin-top: 8px;
+        }
+        .auth-card .btn-secondary:hover { background: #e2e8f0; }
+        .auth-error {
+            color: #b91c1c; font-size: 0.78rem;
+            margin-top: 10px; min-height: 18px;
+        }
+        .auth-loading {
+            color: #3b82f6; font-size: 0.78rem;
+            margin-top: 8px;
+        }
+
         /* header */
         .header-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-            gap: 0.6rem;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; margin-bottom: 1rem; gap: 0.6rem;
             border-bottom: 1px solid rgba(72,94,144,0.2);
             padding-bottom: 0.8rem;
         }
         .title-section h1 {
-            font-size: 1.6rem;
-            font-weight: 400;
-            font-style: italic;
-            color: #2c3e66;
+            font-size: 1.6rem; font-weight: 400;
+            font-style: italic; color: #2c3e66;
         }
-        .title-section p {
-            font-size: 0.7rem;
-            color: #5b6e8c;
+        .title-section p { font-size: 0.7rem; color: #5b6e8c; }
+        .user-chip {
+            display: flex; align-items: center; gap: 6px;
+            background: #eef2f9; padding: 4px 10px; border-radius: 30px;
+            font-size: 0.65rem; color: #2c3e66; font-weight: 500;
+            max-width: 180px; overflow: hidden; white-space: nowrap;
+            text-overflow: ellipsis;
         }
-        .stats-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
+        .logout-btn {
+            background: #fef2f2; border: none; color: #b91c1c;
+            width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; font-size: 0.85rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: 0.15s;
         }
-        .week-progress-card {
-            background: white;
-            padding: 0.5rem 1rem;
-            border-radius: 2rem;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            min-width: 120px;
+        .logout-btn:hover { background: #fee2e2; }
+        .import-btn {
+            background: #ecfdf5;
+            color: #059669;
         }
-        .countdown-pill, .time-left-pill {
-            background: white;
-            padding: 0.4rem 0.9rem;
-            border-radius: 2rem;
-            font-weight: 700;
-            font-size: 0.9rem;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            display: flex;
-            align-items: baseline;
-            gap: 6px;
-            white-space: nowrap;
-        }
-        .countdown-number {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: #1e3a5f;
-            letter-spacing: -0.5px;
-        }
-        .countdown-label {
-            font-size: 0.65rem;
-            font-weight: 500;
-            color: #5b6e8c;
-        }
-        .progress-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.7rem;
-            font-weight: 600;
-            margin-bottom: 4px;
-            color: #2c3e66;
-        }
-        .progress-bar-bg {
-            background: #e2e8f0;
-            border-radius: 20px;
-            height: 6px;
-            overflow: hidden;
-        }
-        .progress-fill {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, #3b82f6, #2dd4bf);
-            border-radius: 20px;
-            transition: width 0.2s;
+        .import-btn:hover {
+            background: #d1fae5;
         }
 
-        .week-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 0.5rem 0 1rem;
+        /* ═══ Improved Stats Grid ═══ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
+            margin-bottom: 0.9rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 0.75rem 0.9rem;
+            border-radius: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            border: 1px solid rgba(226,232,240,0.6);
+        }
+        .stat-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #5b6e8c;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1e3a5f;
+            letter-spacing: -0.6px;
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0; border-radius: 20px;
+            height: 6px; overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #2dd4bf);
+            border-radius: 20px; transition: width 0.2s;
+        }
+
+        /* ═══ Week nav ═══ */
+        .week-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            margin: 0.5rem 0 1rem; gap: 8px;
+            flex-wrap: wrap;
+        }
+        .week-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 0;
         }
         .week-range {
-            background: #ffffffcc;
-            padding: 0.4rem 0.8rem;
-            border-radius: 40px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #1e3a5f;
-            white-space: nowrap;
+            background: #ffffffcc; padding: 0.4rem 0.8rem; border-radius: 40px;
+            font-size: 0.75rem; font-weight: 600; color: #1e3a5f; white-space: nowrap;
         }
-        .nav-buttons {
-            display: flex;
-            gap: 8px;
-        }
-        .nav-btn {
-            background: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 40px;
+        .week-hours-badge {
+            background: linear-gradient(135deg, #e0f2fe, #dbeafe);
+            color: #0369a1;
+            padding: 4px 12px;
+            border-radius: 20px;
             font-size: 0.7rem;
-            font-weight: 600;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            font-family: inherit;
-            color: #2c3e66;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(59,130,246,0.12);
+            white-space: nowrap;
+        }
+        .week-hours-badge i {
+            font-size: 0.65rem;
+            opacity: 0.85;
+        }
+        .nav-buttons { display: flex; gap: 8px; }
+        .nav-btn {
+            background: white; border: none; padding: 6px 12px;
+            border-radius: 40px; font-size: 0.7rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 4px;
+            cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            font-family: inherit; color: #2c3e66;
         }
         .nav-btn:active { transform: scale(0.96); background: #eef2ff; }
 
         /* calendar */
         .calendar-scroll {
-            overflow-x: auto;
-            margin-bottom: 1.5rem;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
+            overflow-x: auto; margin-bottom: 1.5rem;
+            -webkit-overflow-scrolling: touch; scrollbar-width: thin;
         }
         .calendar-grid {
-            display: flex;
-            gap: 10px;
-            padding: 4px 2px 8px;
+            display: flex; gap: 10px; padding: 4px 2px 8px;
             min-width: min-content;
         }
         .day-card {
-            background: white;
-            border-radius: 1.2rem;
-            padding: 0.7rem 0.5rem;
-            text-align: center;
-            min-width: 75px;
-            cursor: pointer;
+            background: white; border-radius: 1.2rem;
+            padding: 0.7rem 0.5rem; text-align: center;
+            min-width: 75px; cursor: pointer;
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            position: relative;
-            border: 1px solid rgba(0,0,0,0.03);
+            position: relative; border: 1px solid rgba(0,0,0,0.03);
             overflow: hidden;
         }
         .day-card.active {
-            border: 2px solid #3b82f6;
-            background: #f8fafc;
+            border: 2px solid #3b82f6; background: #f8fafc;
             transform: scale(0.98);
         }
         .weekday {
-            font-weight: 700;
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            color: #5b6e8c;
+            font-weight: 700; font-size: 0.7rem;
+            text-transform: uppercase; color: #5b6e8c;
         }
         .day-number {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin: 4px 0 2px;
-            color: #1f2e45;
+            font-size: 1.4rem; font-weight: 700;
+            margin: 4px 0 2px; color: #1f2e45;
         }
         .completion-badge {
-            font-size: 0.6rem;
-            font-weight: 600;
-            background: #eef2ff;
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 20px;
-            margin-top: 4px;
-            color: #2c5f8a;
+            font-size: 0.6rem; font-weight: 600;
+            background: #eef2ff; display: inline-block;
+            padding: 2px 6px; border-radius: 20px;
+            margin-top: 4px; color: #2c5f8a;
         }
         .day-progress-bar {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: #e9eef3;
-            z-index: 1;
+            position: absolute; bottom: 0; left: 0;
+            width: 100%; height: 4px; background: #e9eef3; z-index: 1;
         }
         .day-progress-fill {
-            height: 100%;
-            width: 0%;
+            height: 100%; width: 0%;
             background: linear-gradient(90deg, #3b82f6, #2dd4bf);
             transition: width 0.2s ease;
         }
@@ -219,469 +260,305 @@
         /* todo panel */
         .todo-panel {
             background: rgba(255,255,255,0.98);
-            border-radius: 1.5rem;
-            padding: 1.2rem;
-            margin-top: 0.2rem;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            border-radius: 1.5rem; padding: 1.2rem;
+            margin-top: 0.2rem; box-shadow: 0 6px 14px rgba(0,0,0,0.05);
         }
         .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-            border-left: 4px solid #3b82f6;
-            padding-left: 0.8rem;
-            gap: 8px;
+            display: flex; justify-content: space-between; align-items: baseline;
+            flex-wrap: wrap; margin-bottom: 1rem;
+            border-left: 4px solid #3b82f6; padding-left: 0.8rem; gap: 8px;
         }
-        .selected-date-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #1e293b;
-        }
-        .day-stats {
-            display: flex;
-            gap: 10px;
-            align-items: baseline;
-            flex-wrap: wrap;
-        }
+        .selected-date-title { font-size: 1.1rem; font-weight: 600; color: #1e293b; }
+        .day-stats { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
         .day-progress-sm {
-            background: #eef2fa;
-            padding: 4px 10px;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 500;
+            background: #eef2fa; padding: 4px 10px;
+            border-radius: 30px; font-size: 0.7rem; font-weight: 500;
         }
         .total-minutes-badge {
-            background: #e0f2fe;
-            padding: 4px 10px;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: #0369a1;
+            background: #e0f2fe; padding: 4px 10px; border-radius: 30px;
+            font-size: 0.7rem; font-weight: 600; color: #0369a1;
         }
         .tasks-list {
-            list-style: none;
-            margin: 0.8rem 0 1.2rem;
-            max-height: 340px;
-            overflow-y: auto;
+            list-style: none; margin: 0.8rem 0 1.2rem;
+            max-height: 340px; overflow-y: auto;
         }
-        /* Improved task item layout */
         .task-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: white;
-            margin: 8px 0;
-            padding: 10px 12px;
-            border-radius: 60px;
-            border: 1px solid #e9eef3;
-            gap: 12px;
-            flex-wrap: nowrap;
+            display: flex; align-items: center; justify-content: space-between;
+            background: white; margin: 8px 0; padding: 10px 12px;
+            border-radius: 60px; border: 1px solid #e9eef3;
+            gap: 12px; flex-wrap: nowrap;
         }
         .task-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-            min-width: 0; /* prevents overflow */
+            display: flex; align-items: center; gap: 12px;
+            flex: 1; min-width: 0;
         }
         .task-text {
-            font-size: 0.85rem;
-            font-weight: 500;
-            word-break: break-word;
-            flex: 1;
+            font-size: 0.85rem; font-weight: 500;
+            word-break: break-word; flex: 1;
         }
-        .completed-task .task-text {
-            text-decoration: line-through;
-            color: #8b9ab0;
-        }
+        .completed-task .task-text { text-decoration: line-through; color: #8b9ab0; }
         .task-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
+            display: flex; align-items: center; gap: 8px; flex-shrink: 0;
         }
         .task-minutes-input {
-            width: 70px;
-            padding: 6px 8px;
-            border-radius: 40px;
-            border: 1px solid #cbd5e1;
-            text-align: center;
-            font-size: 0.75rem;
-            font-family: 'Inter', sans-serif;
-            background: white;
+            width: 70px; padding: 6px 8px; border-radius: 40px;
+            border: 1px solid #cbd5e1; text-align: center;
+            font-size: 0.75rem; font-family: 'Inter', sans-serif; background: white;
         }
-        .task-minutes-input:focus {
-            outline: none;
-            border-color: #3b82f6;
-        }
+        .task-minutes-input:focus { outline: none; border-color: #3b82f6; }
         .delete-task {
-            background: none;
-            border: none;
-            font-size: 1.1rem;
-            cursor: pointer;
-            color: #b91c1c;
-            opacity: 0.6;
-            padding: 6px;
-            display: inline-flex;
-            align-items: center;
+            background: none; border: none; font-size: 1.1rem;
+            cursor: pointer; color: #b91c1c; opacity: 0.6;
+            padding: 6px; display: inline-flex; align-items: center;
         }
-        .add-task-form {
-            display: flex;
-            gap: 8px;
-            margin-top: 8px;
-        }
+        .add-task-form { display: flex; gap: 8px; margin-top: 8px; }
         .add-task-form input {
-            flex: 1;
-            padding: 12px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 50px;
-            font-family: inherit;
-            font-size: 0.85rem;
-            background: white;
+            flex: 1; padding: 12px 14px; border: 1px solid #cbd5e1;
+            border-radius: 50px; font-family: inherit;
+            font-size: 0.85rem; background: white;
         }
         .btn-primary {
-            background: #1e3c72;
-            border: none;
-            color: white;
-            padding: 0 18px;
-            border-radius: 50px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
+            background: #1e3c72; border: none; color: white;
+            padding: 0 18px; border-radius: 50px; font-weight: 600;
+            cursor: pointer; font-family: inherit;
         }
         .btn-primary:active { background: #0e2a4f; transform: scale(0.96); }
         .empty-message {
-            text-align: center;
-            padding: 1.5rem;
-            color: #6f7f94;
-            font-size: 0.8rem;
-            font-style: italic;
+            text-align: center; padding: 1.5rem; color: #6f7f94;
+            font-size: 0.8rem; font-style: italic;
         }
 
         /* WEEKLY GOALS */
         .weekly-goals-section {
-            background: white;
-            border-radius: 1.5rem;
-            padding: 1rem 1.2rem;
-            margin-top: 1rem;
+            background: white; border-radius: 1.5rem;
+            padding: 1rem 1.2rem; margin-top: 1rem;
             box-shadow: 0 6px 12px rgba(0,0,0,0.05);
         }
         .weekly-goals-section h3 {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #1e3a5f;
-            margin-bottom: 0.8rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-left: 3px solid #3b82f6;
-            padding-left: 0.6rem;
+            font-size: 0.9rem; font-weight: 700; color: #1e3a5f;
+            margin-bottom: 0.8rem; display: flex; align-items: center; gap: 8px;
+            border-left: 3px solid #3b82f6; padding-left: 0.6rem;
         }
-        .add-goal-form {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 1rem;
-        }
+        .add-goal-form { display: flex; gap: 8px; margin-bottom: 1rem; }
         .add-goal-form input {
-            flex: 1;
-            padding: 10px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 50px;
-            font-family: inherit;
-            font-size: 0.8rem;
+            flex: 1; padding: 10px 14px; border: 1px solid #cbd5e1;
+            border-radius: 50px; font-family: inherit; font-size: 0.8rem;
         }
         .goals-list {
-            list-style: none;
-            margin-top: 0.5rem;
-            max-height: 200px;
-            overflow-y: auto;
+            list-style: none; margin-top: 0.5rem;
+            max-height: 200px; overflow-y: auto;
         }
         .goal-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #fafcff;
-            margin: 6px 0;
-            padding: 8px 12px;
-            border-radius: 40px;
-            border: 1px solid #eef2fc;
+            display: flex; align-items: center; justify-content: space-between;
+            background: #fafcff; margin: 6px 0; padding: 8px 12px;
+            border-radius: 40px; border: 1px solid #eef2fc;
         }
-        .goal-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-        }
-        .goal-text {
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-        .goal-completed .goal-text {
-            text-decoration: line-through;
-            color: #8b9ab0;
-        }
+        .goal-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .goal-text { font-size: 0.8rem; font-weight: 500; }
+        .goal-completed .goal-text { text-decoration: line-through; color: #8b9ab0; }
         .delete-goal {
-            background: none;
-            border: none;
-            color: #b91c1c;
-            cursor: pointer;
-            font-size: 0.9rem;
-            opacity: 0.6;
+            background: none; border: none; color: #b91c1c;
+            cursor: pointer; font-size: 0.9rem; opacity: 0.6;
         }
 
-        /* RICH NOTES - UPDATED WITH SECTIONS */
+        /* NOTES */
         .weekly-notes-section {
-            background: white;
-            border-radius: 1.5rem;
-            padding: 1rem 1.2rem;
-            margin-top: 0.8rem;
+            background: white; border-radius: 1.5rem;
+            padding: 1rem 1.2rem; margin-top: 0.8rem;
             box-shadow: 0 6px 12px rgba(0,0,0,0.05);
         }
         .notes-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-            gap: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
         }
         .notes-header h3 {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #1e3a5f;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-left: 3px solid #3b82f6;
-            padding-left: 0.6rem;
+            font-size: 0.9rem; font-weight: 700; color: #1e3a5f;
+            display: flex; align-items: center; gap: 8px;
+            border-left: 3px solid #3b82f6; padding-left: 0.6rem;
         }
-        .notes-controls {
-            display: flex;
-            gap: 6px;
-        }
+        .notes-controls { display: flex; gap: 6px; }
         .notes-controls button {
-            background: #f1f5f9;
-            border: none;
-            padding: 4px 12px;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            cursor: pointer;
-            color: #2c3e66;
+            background: #f1f5f9; border: none; padding: 4px 12px;
+            border-radius: 30px; font-size: 0.7rem; font-weight: 600;
+            cursor: pointer; color: #2c3e66;
         }
-        .notes-controls button:hover {
-            background: #e2e8f0;
-        }
-        .notes-controls button.danger {
-            color: #b91c1c;
-        }
-        .notes-controls button.danger:hover {
-            background: #fee2e2;
-        }
+        .notes-controls button:hover { background: #e2e8f0; }
+        .notes-controls button.danger { color: #b91c1c; }
+        .notes-controls button.danger:hover { background: #fee2e2; }
         .section-container {
-            max-height: 400px;
-            overflow-y: auto;
-            padding-right: 4px;
+            max-height: 400px; overflow-y: auto; padding-right: 4px;
         }
         .section-item {
-            background: #fafcff;
-            border-radius: 1rem;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            border: 1px solid #eef2fc;
-            transition: 0.1s;
+            background: #fafcff; border-radius: 1rem;
+            padding: 10px 12px; margin-bottom: 8px;
+            border: 1px solid #eef2fc; transition: 0.1s;
         }
-        .section-item:hover {
-            border-color: #cbd5e1;
-        }
+        .section-item:hover { border-color: #cbd5e1; }
         .section-title-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 6px;
         }
         .section-title-bar input {
-            border: none;
-            background: transparent;
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: #1e3a5f;
-            padding: 2px 0;
-            outline: none;
-            flex: 1;
-            border-bottom: 1px solid transparent;
+            border: none; background: transparent; font-weight: 600;
+            font-size: 0.85rem; color: #1e3a5f; padding: 2px 0;
+            outline: none; flex: 1; border-bottom: 1px solid transparent;
         }
-        .section-title-bar input:focus {
-            border-bottom-color: #3b82f6;
-        }
+        .section-title-bar input:focus { border-bottom-color: #3b82f6; }
         .section-title-bar .remove-section {
-            background: none;
-            border: none;
-            color: #b91c1c;
-            cursor: pointer;
-            font-size: 0.8rem;
-            opacity: 0.5;
-            padding: 0 6px;
+            background: none; border: none; color: #b91c1c;
+            cursor: pointer; font-size: 0.8rem; opacity: 0.5; padding: 0 6px;
         }
-        .section-title-bar .remove-section:hover {
-            opacity: 1;
-        }
+        .section-title-bar .remove-section:hover { opacity: 1; }
         .section-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 3px;
-            margin: 4px 0 6px;
-            align-items: center;
+            display: flex; flex-wrap: wrap; gap: 3px;
+            margin: 4px 0 6px; align-items: center;
         }
         .section-toolbar button {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 20px;
-            width: 26px;
-            height: 26px;
-            font-size: 0.65rem;
-            cursor: pointer;
-            color: #2c3e66;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            background: white; border: 1px solid #e2e8f0;
+            border-radius: 20px; width: 26px; height: 26px;
+            font-size: 0.65rem; cursor: pointer; color: #2c3e66;
+            display: inline-flex; align-items: center; justify-content: center;
         }
-        .section-toolbar button:hover {
-            background: #f1f5f9;
-        }
+        .section-toolbar button:hover { background: #f1f5f9; }
         .section-toolbar .sep {
-            width: 1px;
-            height: 18px;
-            background: #cbd5e1;
-            margin: 0 2px;
+            width: 1px; height: 18px; background: #cbd5e1; margin: 0 2px;
         }
         .section-editor {
-            background: #fefefe;
-            border: 1px solid transparent;
-            border-radius: 0.8rem;
-            padding: 8px 10px;
-            min-height: 60px;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.8rem;
-            line-height: 1.5;
-            outline: none;
-            transition: 0.1s;
-            color: #1a2634;
+            background: #fefefe; border: 1px solid transparent;
+            border-radius: 0.8rem; padding: 8px 10px; min-height: 60px;
+            font-family: 'Inter', sans-serif; font-size: 0.8rem;
+            line-height: 1.5; outline: none; transition: 0.1s; color: #1a2634;
         }
         .section-editor:focus {
-            border-color: #3b82f6;
-            background: white;
+            border-color: #3b82f6; background: white;
             box-shadow: 0 0 0 2px rgba(59,130,246,0.08);
         }
         .section-editor ul, .section-editor ol {
-            padding-left: 1.2rem;
-            margin: 0.3rem 0;
+            padding-left: 1.2rem; margin: 0.3rem 0;
         }
         .weekly-meta-hint {
-            font-size: 0.6rem;
-            color: #8ca3bf;
-            text-align: right;
-            margin-top: 0.6rem;
+            font-size: 0.6rem; color: #8ca3bf;
+            text-align: right; margin-top: 0.6rem;
         }
         footer {
-            text-align: center;
-            font-size: 0.6rem;
-            color: #7c8ba0;
-            margin-top: 1rem;
+            text-align: center; font-size: 0.6rem;
+            color: #7c8ba0; margin-top: 1rem;
         }
         input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: #3b82f6;
-            cursor: pointer;
-            flex-shrink: 0;
+            width: 18px; height: 18px; accent-color: #3b82f6;
+            cursor: pointer; flex-shrink: 0;
         }
 
-        /* Mobile-specific tweaks */
+        /* Sync indicator */
+        .sync-indicator {
+            position: fixed; bottom: 12px; right: 12px;
+            background: rgba(30,60,114,0.9); color: white;
+            padding: 6px 14px; border-radius: 30px;
+            font-size: 0.7rem; font-weight: 500;
+            display: none; align-items: center; gap: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+        }
+        .sync-indicator.visible { display: flex; }
+        .sync-indicator.saved { background: rgba(16,140,90,0.95); }
+        .sync-indicator.error { background: rgba(185,28,28,0.95); }
+
         @media (max-width: 500px) {
-            .task-item {
-                flex-wrap: wrap;
-                border-radius: 1.2rem;
-                padding: 12px;
-            }
-            .task-left {
-                width: 100%;
-                margin-bottom: 8px;
-            }
-            .task-actions {
-                width: 100%;
-                justify-content: flex-end;
-                gap: 12px;
-            }
-            .task-minutes-input {
-                flex: 1;
-                max-width: 100px;
-            }
-            .stats-row {
-                width: 100%;
-                justify-content: space-between;
-            }
-            .header-area {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .title-section {
-                text-align: center;
-            }
-            .week-nav {
-                flex-wrap: wrap;
-                justify-content: center;
-            }
-            .week-range {
-                font-size: 0.7rem;
-            }
+            .task-item { flex-wrap: wrap; border-radius: 1.2rem; padding: 12px; }
+            .task-left { width: 100%; margin-bottom: 8px; }
+            .task-actions { width: 100%; justify-content: flex-end; gap: 12px; }
+            .task-minutes-input { flex: 1; max-width: 100px; }
+            .header-area { flex-direction: column; align-items: stretch; }
+            .title-section { text-align: center; }
+            .week-nav { flex-wrap: wrap; justify-content: center; }
+            .week-range { font-size: 0.7rem; }
         }
 
         @media (max-width: 450px) {
             .day-card { min-width: 68px; padding: 0.5rem 0.3rem; }
             .day-number { font-size: 1.2rem; }
-            .countdown-number { font-size: 1.1rem; }
-            .panel-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
+            .panel-header { flex-direction: column; align-items: flex-start; }
+        }
+
+        @media (max-width: 400px) {
+            .stat-card { padding: 0.6rem 0.7rem; border-radius: 1rem; }
+            .stat-value { font-size: 1.15rem; }
+            .stat-label { font-size: 0.55rem; }
         }
     </style>
 </head>
 <body>
-<div class="app">
+
+<!-- ═══════════════ AUTH SCREEN ═══════════════ -->
+<div id="authScreen" class="auth-overlay">
+    <div class="auth-card">
+        <h2><i class="fas fa-check-circle"></i> to-do</h2>
+        <p class="auth-subtitle" id="authSubtitle">Sign in to sync across devices</p>
+
+        <input type="email" id="authEmail" placeholder="Email" autocomplete="email" />
+        <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" />
+        <input type="password" id="authPasswordConfirm" placeholder="Confirm password"
+               style="display:none;" autocomplete="new-password" />
+
+        <button id="authPrimaryBtn" class="btn-primary" style="width:100%; padding:12px;">Log In</button>
+        <button id="authToggleBtn" class="btn-secondary" style="width:100%; padding:12px; margin-top:8px;">
+            Create an account
+        </button>
+
+        <div id="authError" class="auth-error"></div>
+        <div id="authLoading" class="auth-loading" style="display:none;">Please wait…</div>
+    </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div class="app" id="mainApp" style="display:none;">
     <div class="header-area">
         <div class="title-section">
             <h1><i class="fas fa-check-circle" style="color:#3b82f6;"></i> to-do</h1>
             <p>ANR · study tracker</p>
         </div>
         <div class="stats-row">
-            <div class="week-progress-card">
-                <div class="progress-label">
-                    <span><i class="fas fa-chart-line"></i> week</span>
-                    <span id="weeklyPercentDisplay">0%</span>
-                </div>
-                <div class="progress-bar-bg">
-                    <div class="progress-fill" id="weeklyProgressFill" style="width:0%"></div>
-                </div>
+            <div class="user-chip" id="userChip" title="">
+                <i class="fas fa-cloud"></i>
+                <span id="userEmailLabel">…</span>
             </div>
-            <div class="countdown-pill">
-                <i class="far fa-calendar-alt"></i>
-                <span class="countdown-number" id="daysCountdownNumber">—</span>
-                <span class="countdown-label">days left</span>
+            <button class="logout-btn import-btn" id="importLocalBtn"
+                    title="Import data from this device into the cloud">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </button>
+            <button class="logout-btn" id="logoutBtn" title="Log out">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══ Improved Stats Grid ═══ -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label"><i class="fas fa-chart-line"></i> week</div>
+            <div class="stat-value" id="weeklyPercentDisplay">0%</div>
+            <div class="progress-bar-bg" style="margin-top:6px;">
+                <div class="progress-fill" id="weeklyProgressFill" style="width:0%"></div>
             </div>
-            <div class="time-left-pill">
-                <i class="far fa-clock"></i>
-                <span id="hoursLeftToday">—</span>
-                <span class="countdown-label">h left today</span>
-            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label"><i class="far fa-calendar-alt"></i> days left</div>
+            <div class="stat-value" id="daysCountdownNumber">—</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label"><i class="far fa-clock"></i> hrs left today</div>
+            <div class="stat-value" id="hoursLeftToday">—</div>
         </div>
     </div>
 
     <div class="week-nav">
-        <div class="week-range" id="weekRangeLabel"></div>
+        <div class="week-info">
+            <div class="week-range" id="weekRangeLabel"></div>
+            <div class="week-hours-badge" id="weekHoursBadge" title="Total tracked this week">
+                <i class="fas fa-hourglass-half"></i>
+                <span id="weekHoursValue">0h 0m</span>
+            </div>
+        </div>
         <div class="nav-buttons">
             <button class="nav-btn" id="prevWeekBtn"><i class="fas fa-chevron-left"></i></button>
             <button class="nav-btn" id="todayBtn"><i class="far fa-sun"></i> Today</button>
@@ -693,7 +570,6 @@
         <div class="calendar-grid" id="calendarGrid"></div>
     </div>
 
-    <!-- daily tasks panel with total minutes -->
     <div class="todo-panel">
         <div class="panel-header">
             <div class="selected-date-title" id="selectedDayTitle">📅 pick a day</div>
@@ -711,7 +587,6 @@
         </div>
     </div>
 
-    <!-- WEEKLY GOALS -->
     <div class="weekly-goals-section">
         <h3><i class="fas fa-bullseye" style="color:#3b82f6;"></i> Weekly goals</h3>
         <div class="add-goal-form">
@@ -723,7 +598,6 @@
         </ul>
     </div>
 
-    <!-- RICH NOTES WITH SECTIONS -->
     <div class="weekly-notes-section">
         <div class="notes-header">
             <h3><i class="fas fa-pen-fancy"></i> Week notes</h3>
@@ -733,38 +607,107 @@
             </div>
         </div>
         <div class="section-container" id="sectionContainer"></div>
-        <div class="weekly-meta-hint"><i class="fas fa-save"></i> auto-saved per week</div>
+        <div class="weekly-meta-hint"><i class="fas fa-cloud"></i> auto-synced to cloud</div>
     </div>
 
-    <footer>✓ tasks + minutes tracked · weekly goals & rich notes</footer>
+    <footer>✓ tasks + minutes tracked · weekly goals & rich notes · synced via Firebase</footer>
 </div>
 
-<script>
-    // ---------- STORAGE KEYS ----------
-    const STORAGE_KEY = "italic_todo_v2_clean";
-    const WEEKLY_GOALS_KEY = "weekly_goals_array_v2";
-    const WEEKLY_NOTES_SECTIONS_KEY = "weekly_notes_sections_v2"; // new key for sections
+<!-- Sync indicator -->
+<div class="sync-indicator" id="syncIndicator">
+    <i class="fas fa-cloud-upload-alt"></i>
+    <span id="syncIndicatorText">Syncing…</span>
+</div>
+
+<script type="module">
+    // ═══════════════════════════════════════════════════════════
+    // FIREBASE IMPORTS
+    // ═══════════════════════════════════════════════════════════
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+    import {
+        getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+        onAuthStateChanged, signOut
+    } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+    import {
+        getFirestore, doc, getDoc, setDoc, onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+
+    // ═══════════════════════════════════════════════════════════
+    // 🔥🔥🔥 REPLACE WITH YOUR FIREBASE CONFIG 🔥🔥🔥
+    // ═══════════════════════════════════════════════════════════
+      const firebaseConfig = {
+        apiKey: "AIzaSyATwfTsAiKnTIt6y1tr4fXRN-LOnS-FmCg",
+        authDomain: "to-do-3be56.firebaseapp.com",
+        projectId: "to-do-3be56",
+        storageBucket: "to-do-3be56.firebasestorage.app",
+        messagingSenderId: "399405431619",
+        appId: "1:399405431619:web:fd1125f29fcb0d69af4df6",
+        measurementId: "G-3T8JWEP186"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ═══════════════════════════════════════════════════════════
+    // OLD LOCALSTORAGE KEYS (for migration)
+    // ═══════════════════════════════════════════════════════════
+    const OLD_LOCAL_TASKS = "italic_todo_v2_clean";
+    const OLD_LOCAL_GOALS = "weekly_goals_array_v2";
+    const OLD_LOCAL_NOTES = "weekly_notes_sections_v2";
+
+    // ═══════════════════════════════════════════════════════════
+    // APP STATE
+    // ═══════════════════════════════════════════════════════════
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let suppressSnapshotRender = false;
+    let saveTimeout = null;
 
     let tasksDB = {};
+    let weeklyGoalsDB = {};
+    let notesSectionsDB = {};
+    let sectionCounter = Date.now();
+
     let currentMonday = null;
     let selectedDateStr = "";
 
-    let weeklyGoalsDB = {};
-    let notesSectionsDB = {}; // { weekKey: [ { id, title, content }, ... ] }
-    let sectionCounter = 0;
+    // ═══════════════════════════════════════════════════════════
+    // DOM REFS
+    // ═══════════════════════════════════════════════════════════
+    const authScreen = document.getElementById('authScreen');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const authEmail = document.getElementById('authEmail');
+    const authPassword = document.getElementById('authPassword');
+    const authPasswordConfirm = document.getElementById('authPasswordConfirm');
+    const authPrimaryBtn = document.getElementById('authPrimaryBtn');
+    const authToggleBtn = document.getElementById('authToggleBtn');
+    const authError = document.getElementById('authError');
+    const authLoading = document.getElementById('authLoading');
+    const mainApp = document.getElementById('mainApp');
+    const userEmailLabel = document.getElementById('userEmailLabel');
+    const userChip = document.getElementById('userChip');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const syncIndicator = document.getElementById('syncIndicator');
+    const syncIndicatorText = document.getElementById('syncIndicatorText');
 
-    // ---------- INDIA TIME HELPERS ----------
+    let authMode = 'login';
+
+    // ═══════════════════════════════════════════════════════════
+    // DATE / TIME HELPERS
+    // ═══════════════════════════════════════════════════════════
     function getCurrentISTDate() {
         const now = new Date();
-        const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        const formatter = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        });
         const parts = formatter.formatToParts(now);
-        const year = parts.find(p => p.type === 'year').value;
-        const month = parts.find(p => p.type === 'month').value;
-        const day = parts.find(p => p.type === 'day').value;
-        const hour = parseInt(parts.find(p => p.type === 'hour').value);
-        const minute = parseInt(parts.find(p => p.type === 'minute').value);
-        const second = parseInt(parts.find(p => p.type === 'second').value);
-        return { year, month, day, hour, minute, second, dateObj: new Date(`${year}-${month}-${day}T00:00:00`) };
+        const get = t => parts.find(p => p.type === t).value;
+        return {
+            year: get('year'), month: get('month'), day: get('day'),
+            hour: parseInt(get('hour')), minute: parseInt(get('minute'))
+        };
     }
 
     function getTodayInIndia() {
@@ -773,9 +716,9 @@
     }
 
     function formatYMD(date) {
-        let y = date.getFullYear();
-        let m = String(date.getMonth() + 1).padStart(2, '0');
-        let d = String(date.getDate()).padStart(2, '0');
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
         return `${y}-${m}-${d}`;
     }
 
@@ -784,13 +727,13 @@
         const day = d.getDay();
         const diff = (day === 0 ? -6 : 1) - day;
         d.setDate(d.getDate() + diff);
-        d.setHours(0,0,0,0);
+        d.setHours(0, 0, 0, 0);
         return d;
     }
 
     function getWeekDatesArray(mondayDate) {
-        let week = [];
-        let current = new Date(mondayDate);
+        const week = [];
+        const current = new Date(mondayDate);
         for (let i = 0; i < 7; i++) {
             week.push(new Date(current));
             current.setDate(current.getDate() + 1);
@@ -798,118 +741,456 @@
         return week;
     }
 
+    function getCurrentWeekKey() { return formatYMD(currentMonday); }
+
     function updateDaysLeftInMonth() {
         const { year, month, day } = getCurrentISTDate();
         const daysInMonth = new Date(year, parseInt(month), 0).getDate();
-        const currentDay = parseInt(day);
-        const daysLeft = daysInMonth - currentDay;
-        document.getElementById("daysCountdownNumber").innerText = daysLeft >= 0 ? daysLeft : 0;
+        document.getElementById("daysCountdownNumber").innerText =
+            Math.max(0, daysInMonth - parseInt(day));
     }
 
     function updateHoursLeftToday() {
         const { hour, minute } = getCurrentISTDate();
-        const totalMinutesLeft = (23 - hour) * 60 + (59 - minute);
-        const hoursLeft = Math.floor(totalMinutesLeft / 60);
-        document.getElementById("hoursLeftToday").innerText = hoursLeft >= 0 ? hoursLeft : 0;
+        const minsLeft = (23 - hour) * 60 + (59 - minute);
+        document.getElementById("hoursLeftToday").innerText = Math.max(0, Math.floor(minsLeft / 60));
     }
 
     function getDayCompletionPercent(dateStr) {
         const tasks = tasksDB[dateStr] || [];
-        if (tasks.length === 0) return 0;
-        const completed = tasks.filter(t => t.completed).length;
-        return Math.floor((completed / tasks.length) * 100);
+        if (!tasks.length) return 0;
+        return Math.floor((tasks.filter(t => t.completed).length / tasks.length) * 100);
     }
 
     function getTotalMinutesForDay(dateStr) {
-        const tasks = tasksDB[dateStr] || [];
-        return tasks.reduce((sum, t) => sum + (parseInt(t.minutes) || 0), 0);
+        return (tasksDB[dateStr] || []).reduce((s, t) => s + (parseInt(t.minutes) || 0), 0);
     }
 
     function computeWeeklyProgress() {
         const weekDates = getWeekDatesArray(currentMonday);
-        let totalTasks = 0, totalCompleted = 0;
-        weekDates.forEach(day => {
-            const tasks = tasksDB[formatYMD(day)] || [];
-            totalTasks += tasks.length;
-            totalCompleted += tasks.filter(t => t.completed).length;
+        let total = 0, done = 0;
+        weekDates.forEach(d => {
+            const t = tasksDB[formatYMD(d)] || [];
+            total += t.length;
+            done += t.filter(x => x.completed).length;
         });
-        if (totalTasks === 0) return { percent: 0 };
-        return { percent: Math.floor((totalCompleted / totalTasks) * 100) };
+        return total === 0 ? 0 : Math.floor((done / total) * 100);
     }
 
-    function persistTasks() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasksDB));
+    function computeWeeklyMinutes() {
+        const weekDates = getWeekDatesArray(currentMonday);
+        let total = 0;
+        weekDates.forEach(d => {
+            total += getTotalMinutesForDay(formatYMD(d));
+        });
+        return total;
     }
 
-    function loadTasks() {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (stored) {
-            tasksDB = JSON.parse(stored);
-            for (let date in tasksDB) {
-                tasksDB[date] = tasksDB[date].map(t => ({ ...t, minutes: t.minutes !== undefined ? t.minutes : 0 }));
+    function formatMinutes(mins) {
+        if (!mins || mins <= 0) return '0h 0m';
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return `${h}h ${m}m`;
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>]/g, m =>
+            m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // SYNC INDICATOR
+    // ═══════════════════════════════════════════════════════════
+    let syncIndicatorTimer = null;
+    function showSyncIndicator(text, type = 'syncing') {
+        syncIndicator.classList.add('visible');
+        syncIndicator.classList.toggle('saved', type === 'saved');
+        syncIndicator.classList.toggle('error', type === 'error');
+        syncIndicatorText.textContent = text;
+        const icon = syncIndicator.querySelector('i');
+        icon.className = type === 'saved' ? 'fas fa-check-circle'
+                        : type === 'error' ? 'fas fa-exclamation-triangle'
+                        : 'fas fa-cloud-upload-alt';
+
+        clearTimeout(syncIndicatorTimer);
+        if (type !== 'syncing') {
+            syncIndicatorTimer = setTimeout(() => {
+                syncIndicator.classList.remove('visible');
+            }, 1500);
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // FIRESTORE — CLOUD SYNC
+    // ═══════════════════════════════════════════════════════════
+    async function loadUserData(uid) {
+        try {
+            const userDoc = doc(db, 'users', uid);
+            const snap = await getDoc(userDoc);
+
+            if (snap.exists()) {
+                const data = snap.data();
+                tasksDB = data.tasks || {};
+                weeklyGoalsDB = data.weeklyGoals || {};
+                notesSectionsDB = data.notesSections || {};
+
+                const cloudIsEmpty =
+                    Object.keys(tasksDB).length === 0 &&
+                    Object.keys(weeklyGoalsDB).length === 0 &&
+                    Object.keys(notesSectionsDB).length === 0;
+
+                const localHasData =
+                    localStorage.getItem(OLD_LOCAL_TASKS) ||
+                    localStorage.getItem(OLD_LOCAL_GOALS) ||
+                    localStorage.getItem(OLD_LOCAL_NOTES);
+
+                if (cloudIsEmpty && localHasData) {
+                    const imported = await offerLocalImport(uid);
+                    if (imported) {
+                        const refreshed = await getDoc(userDoc);
+                        if (refreshed.exists()) {
+                            const d = refreshed.data();
+                            tasksDB = d.tasks || {};
+                            weeklyGoalsDB = d.weeklyGoals || {};
+                            notesSectionsDB = d.notesSections || {};
+                        }
+                    }
+                }
+            } else {
+                tasksDB = {}; weeklyGoalsDB = {}; notesSectionsDB = {};
+                await setDoc(userDoc, { tasks: {}, weeklyGoals: {}, notesSections: {} });
+                const imported = await offerLocalImport(uid);
+                if (imported) {
+                    const refreshed = await getDoc(userDoc);
+                    if (refreshed.exists()) {
+                        const d = refreshed.data();
+                        tasksDB = d.tasks || {};
+                        weeklyGoalsDB = d.weeklyGoals || {};
+                        notesSectionsDB = d.notesSections || {};
+                    }
+                }
+            }
+            renderAll();
+        } catch (err) {
+            console.error('Load error:', err);
+            showSyncIndicator('Load failed', 'error');
+        }
+    }
+
+    async function offerLocalImport(uid) {
+        const localTasks = localStorage.getItem(OLD_LOCAL_TASKS);
+        const localGoals = localStorage.getItem(OLD_LOCAL_GOALS);
+        const localNotes = localStorage.getItem(OLD_LOCAL_NOTES);
+
+        if (!localTasks && !localGoals && !localNotes) return false;
+
+        let taskCount = 0, goalCount = 0, noteCount = 0;
+        try {
+            const t = localTasks ? JSON.parse(localTasks) : {};
+            taskCount = Object.values(t).reduce((s, arr) => s + (arr?.length || 0), 0);
+            const g = localGoals ? JSON.parse(localGoals) : {};
+            goalCount = Object.values(g).reduce((s, arr) => s + (arr?.length || 0), 0);
+            const n = localNotes ? JSON.parse(localNotes) : {};
+            noteCount = Object.values(n).reduce((s, arr) => s + (arr?.length || 0), 0);
+        } catch (e) { console.warn(e); }
+
+        const confirmed = confirm(
+            `📦 Local data found on this device:\n\n` +
+            `• ${taskCount} task(s)\n` +
+            `• ${goalCount} weekly goal(s)\n` +
+            `• ${noteCount} note section(s)\n\n` +
+            `Upload to your cloud account?\n` +
+            `(Your local data will be kept as backup.)`
+        );
+        if (!confirmed) return false;
+
+        const userDoc = doc(db, 'users', uid);
+        await setDoc(userDoc, {
+            tasks: localTasks ? JSON.parse(localTasks) : {},
+            weeklyGoals: localGoals ? JSON.parse(localGoals) : {},
+            notesSections: localNotes ? JSON.parse(localNotes) : {}
+        }, { merge: true });
+
+        showSyncIndicator('Imported ✓', 'saved');
+        return true;
+    }
+
+    function scheduleSave() {
+        if (!currentUser) return;
+        showSyncIndicator('Syncing…', 'syncing');
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => saveToCloud(), 500);
+    }
+
+    async function saveToCloud() {
+        if (!currentUser) return;
+        try {
+            suppressSnapshotRender = true;
+            const userDoc = doc(db, 'users', currentUser.uid);
+            await setDoc(userDoc, {
+                tasks: tasksDB,
+                weeklyGoals: weeklyGoalsDB,
+                notesSections: notesSectionsDB
+            }, { merge: true });
+            showSyncIndicator('Saved ✓', 'saved');
+            setTimeout(() => { suppressSnapshotRender = false; }, 400);
+        } catch (err) {
+            console.error('Save error:', err);
+            showSyncIndicator('Save failed', 'error');
+            suppressSnapshotRender = false;
+        }
+    }
+
+    function startRealtimeSync(uid) {
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        const userDoc = doc(db, 'users', uid);
+        unsubscribeSnapshot = onSnapshot(userDoc, (snap) => {
+            if (!snap.exists()) return;
+            if (suppressSnapshotRender) return;
+            const data = snap.data();
+            tasksDB = data.tasks || {};
+            weeklyGoalsDB = data.weeklyGoals || {};
+            notesSectionsDB = data.notesSections || {};
+            renderAll();
+        }, (err) => console.error('Snapshot error:', err));
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // AUTH LOGIC
+    // ═══════════════════════════════════════════════════════════
+    function setAuthMode(mode) {
+        authMode = mode;
+        authError.textContent = '';
+        if (mode === 'login') {
+            authSubtitle.textContent = 'Sign in to sync across devices';
+            authPasswordConfirm.style.display = 'none';
+            authPrimaryBtn.textContent = 'Log In';
+            authToggleBtn.textContent = 'Create an account';
+            authPassword.autocomplete = 'current-password';
+        } else {
+            authSubtitle.textContent = 'Create a new account';
+            authPasswordConfirm.style.display = 'block';
+            authPrimaryBtn.textContent = 'Sign Up';
+            authToggleBtn.textContent = 'I already have an account';
+            authPassword.autocomplete = 'new-password';
+        }
+    }
+
+    authToggleBtn.addEventListener('click', () => {
+        setAuthMode(authMode === 'login' ? 'signup' : 'login');
+    });
+
+    function setAuthLoading(on) {
+        authPrimaryBtn.disabled = on;
+        authToggleBtn.disabled = on;
+        authLoading.style.display = on ? 'block' : 'none';
+    }
+
+    function friendlyAuthError(code, msg) {
+        const map = {
+            'auth/email-already-in-use': 'That email is already registered. Try logging in.',
+            'auth/invalid-email': 'Please enter a valid email address.',
+            'auth/weak-password': 'Password should be at least 6 characters.',
+            'auth/user-not-found': 'No account with that email. Try signing up.',
+            'auth/wrong-password': 'Incorrect password. Please try again.',
+            'auth/invalid-credential': 'Incorrect email or password.',
+            'auth/too-many-requests': 'Too many attempts. Try again later.',
+            'auth/network-request-failed': 'Network error. Check your connection.'
+        };
+        return map[code] || msg || 'Something went wrong.';
+    }
+
+    authPrimaryBtn.addEventListener('click', async () => {
+        authError.textContent = '';
+        const email = authEmail.value.trim();
+        const pass = authPassword.value;
+        const confirm = authPasswordConfirm.value;
+
+        if (!email || !pass) {
+            authError.textContent = 'Enter email and password.';
+            return;
+        }
+
+        setAuthLoading(true);
+        try {
+            if (authMode === 'login') {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } else {
+                if (pass.length < 6) {
+                    authError.textContent = 'Password must be at least 6 characters.';
+                    setAuthLoading(false);
+                    return;
+                }
+                if (pass !== confirm) {
+                    authError.textContent = 'Passwords do not match.';
+                    setAuthLoading(false);
+                    return;
+                }
+                await createUserWithEmailAndPassword(auth, email, pass);
+            }
+        } catch (err) {
+            authError.textContent = friendlyAuthError(err.code, err.message);
+        } finally {
+            setAuthLoading(false);
+        }
+    });
+
+    [authEmail, authPassword, authPasswordConfirm].forEach(el => {
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter') authPrimaryBtn.click();
+        });
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+        if (!confirm('Log out? Your data stays safe in the cloud.')) return;
+        if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+        try { await signOut(auth); } catch (e) { console.error(e); }
+    });
+
+    // ═══════════════════════════════════════════════════════════
+    // AUTH STATE OBSERVER
+    // ═══════════════════════════════════════════════════════════
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            currentUser = user;
+            userEmailLabel.textContent = user.email;
+            userChip.title = user.email;
+
+            const todayIST = getTodayInIndia();
+            currentMonday = getMonday(todayIST);
+            const weekFirst = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
+            const todayStr = formatYMD(todayIST);
+            selectedDateStr = weekFirst.includes(todayStr) ? todayStr : weekFirst[0];
+
+            authScreen.classList.add('hidden');
+            mainApp.style.display = 'block';
+
+            await loadUserData(user.uid);
+            startRealtimeSync(user.uid);
+
+            updateDaysLeftInMonth();
+            updateHoursLeftToday();
+            if (!window.__istTimer) {
+                window.__istTimer = setInterval(() => {
+                    updateHoursLeftToday();
+                    updateDaysLeftInMonth();
+                }, 60000);
             }
         } else {
-            tasksDB = {};
+            currentUser = null;
+            if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+            authScreen.classList.remove('hidden');
+            mainApp.style.display = 'none';
+            authPassword.value = '';
+            authPasswordConfirm.value = '';
         }
-        persistTasks();
-    }
+    });
 
-    function getCurrentWeekKey() {
-        return formatYMD(currentMonday);
-    }
+    // ═══════════════════════════════════════════════════════════
+    // RENDER: CALENDAR
+    // ═══════════════════════════════════════════════════════════
+    function renderCalendar() {
+        if (!currentMonday) return;
+        const weekDates = getWeekDatesArray(currentMonday);
+        const grid = document.getElementById("calendarGrid");
+        grid.innerHTML = "";
 
-    function loadWeeklyGoals() {
-        const stored = localStorage.getItem(WEEKLY_GOALS_KEY);
-        weeklyGoalsDB = stored ? JSON.parse(stored) : {};
-    }
+        weekDates.forEach(dayDate => {
+            const dateStr = formatYMD(dayDate);
+            const percent = getDayCompletionPercent(dateStr);
+            const weekdayName = dayDate.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' });
+            const dayNumber = dayDate.getDate();
+            const monthShort = dayDate.toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' });
+            const isActive = (selectedDateStr === dateStr);
 
-    function saveWeeklyGoals() {
-        localStorage.setItem(WEEKLY_GOALS_KEY, JSON.stringify(weeklyGoalsDB));
-    }
-
-    function getCurrentGoals() {
-        const weekKey = getCurrentWeekKey();
-        return weeklyGoalsDB[weekKey] || [];
-    }
-
-    function addGoalToCurrentWeek(text) {
-        if (!text.trim()) return;
-        const weekKey = getCurrentWeekKey();
-        if (!weeklyGoalsDB[weekKey]) weeklyGoalsDB[weekKey] = [];
-        weeklyGoalsDB[weekKey].push({
-            id: Date.now() + Math.random(),
-            text: text.trim(),
-            completed: false
+            const card = document.createElement('div');
+            card.className = `day-card ${isActive ? 'active' : ''}`;
+            card.innerHTML = `
+                <div class="weekday">${weekdayName}</div>
+                <div class="day-number">${dayNumber}</div>
+                <div class="completion-badge">${monthShort} ${percent}%</div>
+                <div class="day-progress-bar"><div class="day-progress-fill" style="width: ${percent}%;"></div></div>
+            `;
+            card.addEventListener('click', () => selectDay(dateStr));
+            grid.appendChild(card);
         });
-        saveWeeklyGoals();
-        renderWeeklyGoals();
+
+        const first = weekDates[0], last = weekDates[6];
+        document.getElementById("weekRangeLabel").innerHTML =
+            `<i class="far fa-calendar-alt"></i> ${first.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} - ${last.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}`;
+
+        const weekly = computeWeeklyProgress();
+        document.getElementById("weeklyPercentDisplay").innerText = `${weekly}%`;
+        document.getElementById("weeklyProgressFill").style.width = `${weekly}%`;
+        document.getElementById("weekHoursValue").textContent = formatMinutes(computeWeeklyMinutes());
     }
 
-    function toggleGoalCompletion(goalId, completed) {
-        const weekKey = getCurrentWeekKey();
-        const goals = weeklyGoalsDB[weekKey];
-        if (goals) {
-            const goal = goals.find(g => g.id == goalId);
-            if (goal) goal.completed = completed;
-            saveWeeklyGoals();
-            renderWeeklyGoals();
+    // ═══════════════════════════════════════════════════════════
+    // RENDER: TODO LIST
+    // ═══════════════════════════════════════════════════════════
+    function renderTodoList() {
+        if (!selectedDateStr) {
+            document.getElementById("selectedDayTitle").innerHTML = "📅 No day";
+            document.getElementById("selectedDayProgressBadge").innerHTML = "0%";
+            document.getElementById("totalMinutesBadge").innerHTML = "⏱️ 0 min";
+            document.getElementById("tasksListContainer").innerHTML =
+                '<li class="empty-message">tap a day from calendar</li>';
+            return;
         }
-    }
 
-    function deleteGoal(goalId) {
-        const weekKey = getCurrentWeekKey();
-        if (weeklyGoalsDB[weekKey]) {
-            weeklyGoalsDB[weekKey] = weeklyGoalsDB[weekKey].filter(g => g.id != goalId);
-            saveWeeklyGoals();
-            renderWeeklyGoals();
+        const tasks = tasksDB[selectedDateStr] || [];
+        const percent = getDayCompletionPercent(selectedDateStr);
+        const totalMins = getTotalMinutesForDay(selectedDateStr);
+        const displayDate = new Date(selectedDateStr + "T12:00:00");
+        const formatted = displayDate.toLocaleDateString('en-IN', {
+            weekday: 'long', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata'
+        });
+
+        document.getElementById("selectedDayTitle").innerHTML = `<i class="far fa-calendar-check"></i> ${formatted}`;
+        const doneCount = tasks.filter(t => t.completed).length;
+        document.getElementById("selectedDayProgressBadge").innerHTML = `${percent}% (${doneCount}/${tasks.length})`;
+        document.getElementById("totalMinutesBadge").innerHTML = `⏱️ ${totalMins} min`;
+
+        const container = document.getElementById("tasksListContainer");
+        if (!tasks.length) {
+            container.innerHTML = '<li class="empty-message"><i class="far fa-smile-wink"></i> no tasks yet · tap + to add</li>';
+            return;
         }
+
+        container.innerHTML = "";
+        tasks.forEach(task => {
+            const li = document.createElement('li');
+            li.className = `task-item ${task.completed ? 'completed-task' : ''}`;
+            li.innerHTML = `
+                <div class="task-left">
+                    <input type="checkbox" class="task-checkbox" data-id="${task.id}" ${task.completed ? 'checked' : ''}>
+                    <span class="task-text">${escapeHtml(task.text)}</span>
+                </div>
+                <div class="task-actions">
+                    <input type="number" class="task-minutes-input" value="${task.minutes || 0}" min="0" step="1" placeholder="min">
+                    <button class="delete-task" data-id="${task.id}"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            `;
+            const chk = li.querySelector('.task-checkbox');
+            const minsInput = li.querySelector('.task-minutes-input');
+            const delBtn = li.querySelector('.delete-task');
+
+            chk.addEventListener('change', () => toggleTaskCompletion(selectedDateStr, task.id, chk.checked));
+            minsInput.addEventListener('change', () => updateTaskMinutes(selectedDateStr, task.id, minsInput.value));
+            delBtn.addEventListener('click', () => deleteTaskById(selectedDateStr, task.id));
+
+            container.appendChild(li);
+        });
     }
 
+    // ═══════════════════════════════════════════════════════════
+    // RENDER: WEEKLY GOALS
+    // ═══════════════════════════════════════════════════════════
     function renderWeeklyGoals() {
-        const goals = getCurrentGoals();
+        const weekKey = getCurrentWeekKey();
+        const goals = weeklyGoalsDB[weekKey] || [];
         const container = document.getElementById("weeklyGoalsList");
-        if (!container) return;
-        if (goals.length === 0) {
+        if (!goals.length) {
             container.innerHTML = '<li class="empty-message" style="padding:0.8rem;">🎯 add a goal for this week</li>';
             return;
         }
@@ -932,61 +1213,48 @@
         });
     }
 
-    // ---------- NOTES SECTIONS ----------
-    function loadNotesSections() {
-        const stored = localStorage.getItem(WEEKLY_NOTES_SECTIONS_KEY);
-        notesSectionsDB = stored ? JSON.parse(stored) : {};
-    }
-
-    function saveNotesSections() {
-        localStorage.setItem(WEEKLY_NOTES_SECTIONS_KEY, JSON.stringify(notesSectionsDB));
-    }
-
-    function getCurrentSections() {
-        const weekKey = getCurrentWeekKey();
-        if (!notesSectionsDB[weekKey]) notesSectionsDB[weekKey] = [];
-        return notesSectionsDB[weekKey];
-    }
-
+    // ═══════════════════════════════════════════════════════════
+    // RENDER: NOTES SECTIONS
+    // ═══════════════════════════════════════════════════════════
     function renderSections() {
-        const sections = getCurrentSections();
+        const weekKey = getCurrentWeekKey();
+        const sections = notesSectionsDB[weekKey] || [];
         const container = document.getElementById('sectionContainer');
-        if (!container) return;
         container.innerHTML = '';
-        if (sections.length === 0) {
+
+        if (!sections.length) {
             container.innerHTML = '<div style="color:#6a8b9b; padding: 10px 0; font-size:0.8rem; text-align:center;">No sections. Click "Section" to add.</div>';
             return;
         }
+
         sections.forEach((sec, idx) => {
             const div = document.createElement('div');
             div.className = 'section-item';
-            div.dataset.index = idx;
 
-            // title bar
             const titleBar = document.createElement('div');
             titleBar.className = 'section-title-bar';
             const titleInput = document.createElement('input');
             titleInput.type = 'text';
             titleInput.placeholder = 'Section title';
             titleInput.value = sec.title || '';
-            titleInput.addEventListener('input', function() {
-                sections[idx].title = this.value;
-                saveNotesSections();
+            titleInput.addEventListener('input', () => {
+                sections[idx].title = titleInput.value;
+                scheduleSave();
             });
+
             const removeBtn = document.createElement('button');
             removeBtn.className = 'remove-section';
             removeBtn.innerHTML = '<i class="fas fa-times"></i>';
-            removeBtn.addEventListener('click', function() {
+            removeBtn.addEventListener('click', () => {
                 sections.splice(idx, 1);
-                if (sections.length === 0) delete notesSectionsDB[getCurrentWeekKey()];
-                saveNotesSections();
+                if (!sections.length) delete notesSectionsDB[weekKey];
                 renderSections();
+                scheduleSave();
             });
             titleBar.appendChild(titleInput);
             titleBar.appendChild(removeBtn);
             div.appendChild(titleBar);
 
-            // toolbar
             const toolbar = document.createElement('div');
             toolbar.className = 'section-toolbar';
             const cmds = [
@@ -997,184 +1265,80 @@
                 { cmd: 'insertUnorderedList', icon: '<i class="fas fa-list-ul"></i>' },
                 { cmd: 'insertOrderedList', icon: '<i class="fas fa-list-ol"></i>' },
                 { sep: true },
-                { cmd: 'removeFormat', icon: '<i class="fas fa-eraser"></i>' },
+                { cmd: 'removeFormat', icon: '<i class="fas fa-eraser"></i>' }
             ];
             cmds.forEach(item => {
                 if (item.sep) {
-                    const sep = document.createElement('span');
-                    sep.className = 'sep';
-                    toolbar.appendChild(sep);
+                    const s = document.createElement('span');
+                    s.className = 'sep';
+                    toolbar.appendChild(s);
                     return;
                 }
                 const btn = document.createElement('button');
                 btn.innerHTML = item.icon;
-                btn.addEventListener('click', function(e) {
+                btn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     const editor = div.querySelector('.section-editor');
                     editor.focus();
                     document.execCommand(item.cmd, false, null);
-                    // auto-save after change
-                    setTimeout(() => {
-                        sections[idx].content = editor.innerHTML;
-                        saveNotesSections();
-                    }, 50);
+                    sections[idx].content = editor.innerHTML;
+                    scheduleSave();
                 });
                 toolbar.appendChild(btn);
             });
             div.appendChild(toolbar);
 
-            // content
             const editor = document.createElement('div');
             editor.className = 'section-editor';
             editor.contentEditable = true;
             editor.innerHTML = sec.content || '<p><br></p>';
-            editor.addEventListener('input', function() {
-                sections[idx].content = this.innerHTML;
-                saveNotesSections();
+            editor.addEventListener('input', () => {
+                sections[idx].content = editor.innerHTML;
+                scheduleSave();
             });
             div.appendChild(editor);
+
             container.appendChild(div);
         });
     }
 
-    function addNewSection() {
-        const sections = getCurrentSections();
-        sections.push({
-            id: ++sectionCounter,
-            title: `Section ${sections.length + 1}`,
-            content: '<p><br></p>'
-        });
-        saveNotesSections();
+    function renderAll() {
+        renderCalendar();
+        renderTodoList();
+        renderWeeklyGoals();
         renderSections();
-        // auto-focus the new title
-        const items = document.querySelectorAll('.section-item');
-        if (items.length > 0) {
-            const last = items[items.length - 1];
-            const input = last.querySelector('.section-title-bar input');
-            if (input) setTimeout(() => input.focus(), 50);
-        }
     }
 
-    function clearAllSections() {
-        const weekKey = getCurrentWeekKey();
-        if (notesSectionsDB[weekKey] && notesSectionsDB[weekKey].length > 0) {
-            if (confirm('Delete all sections for this week?')) {
-                delete notesSectionsDB[weekKey];
-                saveNotesSections();
-                renderSections();
-            }
-        }
+    // ═══════════════════════════════════════════════════════════
+    // TASK ACTIONS
+    // ═══════════════════════════════════════════════════════════
+    function toggleTaskCompletion(dateStr, taskId, checked) {
+        const tasks = tasksDB[dateStr];
+        if (!tasks) return;
+        const task = tasks.find(t => t.id == taskId);
+        if (task) task.completed = checked;
+        renderCalendar();
+        renderTodoList();
+        scheduleSave();
     }
 
-    // ---------- TASK FUNCTIONS ----------
     function updateTaskMinutes(dateStr, taskId, minutesValue) {
         const tasks = tasksDB[dateStr];
-        if (tasks) {
-            const task = tasks.find(t => t.id == taskId);
-            if (task) {
-                task.minutes = parseInt(minutesValue) || 0;
-                persistTasks();
-                renderCalendar();
-                renderTodoList();
-            }
-        }
-    }
-
-    function renderCalendar() {
-        const weekDates = getWeekDatesArray(currentMonday);
-        const grid = document.getElementById("calendarGrid");
-        grid.innerHTML = "";
-        weekDates.forEach(dayDate => {
-            const dateStr = formatYMD(dayDate);
-            const percent = getDayCompletionPercent(dateStr);
-            const weekdayName = dayDate.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' });
-            const dayNumber = dayDate.getDate();
-            const monthShort = dayDate.toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' });
-            const isActive = (selectedDateStr === dateStr);
-            const card = document.createElement('div');
-            card.className = `day-card ${isActive ? 'active' : ''}`;
-            card.innerHTML = `
-                <div class="weekday">${weekdayName}</div>
-                <div class="day-number">${dayNumber}</div>
-                <div class="completion-badge">${monthShort} ${percent}%</div>
-                <div class="day-progress-bar"><div class="day-progress-fill" style="width: ${percent}%;"></div></div>
-            `;
-            card.addEventListener('click', () => selectDay(dateStr));
-            grid.appendChild(card);
-        });
-        const first = weekDates[0];
-        const last = weekDates[6];
-        document.getElementById("weekRangeLabel").innerHTML = `<i class="far fa-calendar-alt"></i> ${first.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} - ${last.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}`;
-        const weekly = computeWeeklyProgress();
-        document.getElementById("weeklyPercentDisplay").innerText = `${weekly.percent}%`;
-        document.getElementById("weeklyProgressFill").style.width = `${weekly.percent}%`;
-    }
-
-    function renderTodoList() {
-        if (!selectedDateStr) {
-            document.getElementById("selectedDayTitle").innerHTML = "📅 No day";
-            document.getElementById("selectedDayProgressBadge").innerHTML = "0%";
-            document.getElementById("totalMinutesBadge").innerHTML = "⏱️ 0 min";
-            document.getElementById("tasksListContainer").innerHTML = '<li class="empty-message">tap a day from calendar</li>';
-            return;
-        }
-        const tasks = tasksDB[selectedDateStr] || [];
-        const percent = getDayCompletionPercent(selectedDateStr);
-        const totalMins = getTotalMinutesForDay(selectedDateStr);
-        const displayDate = new Date(selectedDateStr + "T12:00:00");
-        const formatted = displayDate.toLocaleDateString('en-IN', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' });
-        document.getElementById("selectedDayTitle").innerHTML = `<i class="far fa-calendar-check"></i> ${formatted}`;
-        const completedCount = tasks.filter(t=>t.completed).length;
-        document.getElementById("selectedDayProgressBadge").innerHTML = `${percent}% (${completedCount}/${tasks.length})`;
-        document.getElementById("totalMinutesBadge").innerHTML = `⏱️ ${totalMins} min`;
-        
-        const container = document.getElementById("tasksListContainer");
-        if (tasks.length === 0) {
-            container.innerHTML = '<li class="empty-message"><i class="far fa-smile-wink"></i> no tasks yet · tap + to add</li>';
-            return;
-        }
-        container.innerHTML = "";
-        tasks.forEach(task => {
-            const li = document.createElement('li');
-            li.className = `task-item ${task.completed ? 'completed-task' : ''}`;
-            li.innerHTML = `
-                <div class="task-left">
-                    <input type="checkbox" class="task-checkbox" data-id="${task.id}" ${task.completed ? 'checked' : ''}>
-                    <span class="task-text">${escapeHtml(task.text)}</span>
-                </div>
-                <div class="task-actions">
-                    <input type="number" class="task-minutes-input" value="${task.minutes || 0}" min="0" step="1" placeholder="min">
-                    <button class="delete-task" data-id="${task.id}"><i class="fas fa-trash-alt"></i></button>
-                </div>
-            `;
-            const chk = li.querySelector('.task-checkbox');
-            const minsInput = li.querySelector('.task-minutes-input');
-            const delBtn = li.querySelector('.delete-task');
-            chk.addEventListener('change', () => toggleTaskCompletion(selectedDateStr, task.id, chk.checked));
-            minsInput.addEventListener('change', (e) => updateTaskMinutes(selectedDateStr, task.id, minsInput.value));
-            delBtn.addEventListener('click', () => deleteTaskById(selectedDateStr, task.id));
-            container.appendChild(li);
-        });
-    }
-
-    function toggleTaskCompletion(dateStr, taskId, isChecked) {
-        const tasks = tasksDB[dateStr];
-        if (tasks) {
-            const task = tasks.find(t => t.id == taskId);
-            if (task) task.completed = isChecked;
-            persistTasks();
-            renderCalendar();
-            renderTodoList();
-        }
+        if (!tasks) return;
+        const task = tasks.find(t => t.id == taskId);
+        if (task) task.minutes = parseInt(minutesValue) || 0;
+        renderCalendar();
+        renderTodoList();
+        scheduleSave();
     }
 
     function deleteTaskById(dateStr, taskId) {
-        if (tasksDB[dateStr]) {
-            tasksDB[dateStr] = tasksDB[dateStr].filter(t => t.id != taskId);
-            persistTasks();
-            renderCalendar();
-            renderTodoList();
-        }
+        if (!tasksDB[dateStr]) return;
+        tasksDB[dateStr] = tasksDB[dateStr].filter(t => t.id != taskId);
+        if (!tasksDB[dateStr].length) delete tasksDB[dateStr];
+        renderCalendar();
+        renderTodoList();
+        scheduleSave();
     }
 
     function addTaskToSelected() {
@@ -1185,14 +1349,12 @@
         if (!tasksDB[selectedDateStr]) tasksDB[selectedDateStr] = [];
         tasksDB[selectedDateStr].push({
             id: Date.now() + Math.random(),
-            text: text,
-            completed: false,
-            minutes: 0
+            text, completed: false, minutes: 0
         });
-        persistTasks();
         input.value = "";
         renderCalendar();
         renderTodoList();
+        scheduleSave();
     }
 
     function selectDay(dateStr) {
@@ -1201,97 +1363,240 @@
         renderTodoList();
     }
 
-    function refreshAllWeeklyData() {
+    // ═══════════════════════════════════════════════════════════
+    // WEEKLY GOALS ACTIONS
+    // ═══════════════════════════════════════════════════════════
+    function addGoalToCurrentWeek(text) {
+        if (!text.trim()) return;
+        const weekKey = getCurrentWeekKey();
+        if (!weeklyGoalsDB[weekKey]) weeklyGoalsDB[weekKey] = [];
+        weeklyGoalsDB[weekKey].push({
+            id: Date.now() + Math.random(),
+            text: text.trim(),
+            completed: false
+        });
         renderWeeklyGoals();
+        scheduleSave();
+    }
+
+    function toggleGoalCompletion(goalId, checked) {
+        const weekKey = getCurrentWeekKey();
+        const goal = (weeklyGoalsDB[weekKey] || []).find(g => g.id == goalId);
+        if (goal) goal.completed = checked;
+        renderWeeklyGoals();
+        scheduleSave();
+    }
+
+    function deleteGoal(goalId) {
+        const weekKey = getCurrentWeekKey();
+        if (weeklyGoalsDB[weekKey]) {
+            weeklyGoalsDB[weekKey] = weeklyGoalsDB[weekKey].filter(g => g.id != goalId);
+            if (!weeklyGoalsDB[weekKey].length) delete weeklyGoalsDB[weekKey];
+        }
+        renderWeeklyGoals();
+        scheduleSave();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // NOTES SECTIONS ACTIONS
+    // ═══════════════════════════════════════════════════════════
+    function addNewSection() {
+        const weekKey = getCurrentWeekKey();
+        if (!notesSectionsDB[weekKey]) notesSectionsDB[weekKey] = [];
+        const count = notesSectionsDB[weekKey].length + 1;
+        notesSectionsDB[weekKey].push({
+            id: ++sectionCounter,
+            title: `Section ${count}`,
+            content: '<p><br></p>'
+        });
         renderSections();
-        updateDaysLeftInMonth();
-        updateHoursLeftToday();
+        scheduleSave();
+        setTimeout(() => {
+            const items = document.querySelectorAll('.section-item');
+            if (items.length) {
+                const last = items[items.length - 1];
+                const inp = last.querySelector('.section-title-bar input');
+                if (inp) inp.focus();
+            }
+        }, 60);
+    }
+
+    function clearAllSections() {
+        const weekKey = getCurrentWeekKey();
+        if (notesSectionsDB[weekKey] && notesSectionsDB[weekKey].length) {
+            if (!confirm('Delete all sections for this week?')) return;
+            delete notesSectionsDB[weekKey];
+            renderSections();
+            scheduleSave();
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // NAVIGATION
+    // ═══════════════════════════════════════════════════════════
+    function syncSelectedAfterWeekChange() {
+        const weekStrs = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
+        if (!selectedDateStr || !weekStrs.includes(selectedDateStr)) {
+            selectedDateStr = weekStrs[0];
+        }
     }
 
     function goPrevWeek() {
         currentMonday.setDate(currentMonday.getDate() - 7);
         currentMonday = getMonday(currentMonday);
         syncSelectedAfterWeekChange();
-        renderCalendar();
-        refreshAllWeeklyData();
+        renderAll();
     }
+
     function goNextWeek() {
         currentMonday.setDate(currentMonday.getDate() + 7);
         currentMonday = getMonday(currentMonday);
         syncSelectedAfterWeekChange();
-        renderCalendar();
-        refreshAllWeeklyData();
+        renderAll();
     }
+
     function goTodayWeek() {
         const todayIST = getTodayInIndia();
         currentMonday = getMonday(todayIST);
+        const weekStrs = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
         const todayStr = formatYMD(todayIST);
-        const weekDays = getWeekDatesArray(currentMonday);
-        const weekStrs = weekDays.map(d => formatYMD(d));
         selectedDateStr = weekStrs.includes(todayStr) ? todayStr : weekStrs[0];
-        renderCalendar();
-        renderTodoList();
-        refreshAllWeeklyData();
-    }
-    function syncSelectedAfterWeekChange() {
-        const weekDays = getWeekDatesArray(currentMonday);
-        const weekStrs = weekDays.map(d => formatYMD(d));
-        if (!selectedDateStr || !weekStrs.includes(selectedDateStr)) {
-            selectedDateStr = weekStrs[0];
-        }
-        renderTodoList();
+        renderAll();
     }
 
-    function escapeHtml(str) {
-        return str.replace(/[&<>]/g, function(m) {
-            if (m === '&') return '&amp;';
-            if (m === '<') return '&lt;';
-            if (m === '>') return '&gt;';
-            return m;
-        });
-    }
-
-    function init() {
-        loadTasks();
-        loadWeeklyGoals();
-        loadNotesSections();
-        const todayIST = getTodayInIndia();
-        currentMonday = getMonday(todayIST);
-        const todayStr = formatYMD(todayIST);
-        const weekFirst = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
-        selectedDateStr = weekFirst.includes(todayStr) ? todayStr : weekFirst[0];
-        renderCalendar();
-        renderTodoList();
-        renderWeeklyGoals();
-        renderSections();
-        updateDaysLeftInMonth();
-        updateHoursLeftToday();
-        setInterval(() => {
-            updateHoursLeftToday();
-            updateDaysLeftInMonth();
-        }, 60000);
-
-        document.getElementById("prevWeekBtn").addEventListener("click", goPrevWeek);
-        document.getElementById("nextWeekBtn").addEventListener("click", goNextWeek);
-        document.getElementById("todayBtn").addEventListener("click", goTodayWeek);
-        document.getElementById("addTaskBtn").addEventListener("click", addTaskToSelected);
-        document.getElementById("newTaskInput").addEventListener("keypress", (e) => { if (e.key === "Enter") addTaskToSelected(); });
-        document.getElementById("addGoalBtn").addEventListener("click", () => {
+    // ═══════════════════════════════════════════════════════════
+    // EVENT LISTENERS
+    // ═══════════════════════════════════════════════════════════
+    document.getElementById("prevWeekBtn").addEventListener("click", goPrevWeek);
+    document.getElementById("nextWeekBtn").addEventListener("click", goNextWeek);
+    document.getElementById("todayBtn").addEventListener("click", goTodayWeek);
+    document.getElementById("addTaskBtn").addEventListener("click", addTaskToSelected);
+    document.getElementById("newTaskInput").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") addTaskToSelected();
+    });
+    document.getElementById("addGoalBtn").addEventListener("click", () => {
+        const input = document.getElementById("newGoalInput");
+        addGoalToCurrentWeek(input.value);
+        input.value = "";
+    });
+    document.getElementById("newGoalInput").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
             const input = document.getElementById("newGoalInput");
             addGoalToCurrentWeek(input.value);
             input.value = "";
-        });
-        document.getElementById("newGoalInput").addEventListener("keypress", (e) => {
-            if (e.key === "Enter") {
-                const input = document.getElementById("newGoalInput");
-                addGoalToCurrentWeek(input.value);
-                input.value = "";
-            }
-        });
-        document.getElementById("addSectionBtn").addEventListener("click", addNewSection);
-        document.getElementById("clearSectionsBtn").addEventListener("click", clearAllSections);
-    }
-    init();
+        }
+    });
+    document.getElementById("addSectionBtn").addEventListener("click", addNewSection);
+    document.getElementById("clearSectionsBtn").addEventListener("click", clearAllSections);
+
+    // ═══════════════════════════════════════════════════════════
+    // MANUAL "IMPORT LOCAL DATA" (smart merge, safe for multi-laptop)
+    // ═══════════════════════════════════════════════════════════
+    document.getElementById('importLocalBtn').addEventListener('click', async () => {
+        if (!currentUser) return;
+
+        const localTasks = localStorage.getItem(OLD_LOCAL_TASKS);
+        const localGoals = localStorage.getItem(OLD_LOCAL_GOALS);
+        const localNotes = localStorage.getItem(OLD_LOCAL_NOTES);
+
+        if (!localTasks && !localGoals && !localNotes) {
+            alert(
+                "⚠️ No local data found on this device.\n\n" +
+                "This can happen if:\n" +
+                "• You're on a different device/browser\n" +
+                "• localStorage was cleared\n" +
+                "• You already imported it earlier"
+            );
+            return;
+        }
+
+        let taskCount = 0, goalCount = 0, noteCount = 0;
+        try {
+            const t = JSON.parse(localTasks || '{}');
+            taskCount = Object.values(t).reduce((s, arr) => s + (arr?.length || 0), 0);
+            const g = JSON.parse(localGoals || '{}');
+            goalCount = Object.values(g).reduce((s, arr) => s + (arr?.length || 0), 0);
+            const n = JSON.parse(localNotes || '{}');
+            noteCount = Object.values(n).reduce((s, arr) => s + (arr?.length || 0), 0);
+        } catch (e) { console.warn(e); }
+
+        const confirmed = confirm(
+            `📦 Import local data into your cloud account?\n\n` +
+            `Found on THIS device:\n` +
+            `• ${taskCount} task(s)\n` +
+            `• ${goalCount} weekly goal(s)\n` +
+            `• ${noteCount} note section(s)\n\n` +
+            `✅ Safe merge — items will be COMBINED with your cloud data\n` +
+            `(duplicates with the same ID are skipped).\n\n` +
+            `Your local data will be kept as backup.`
+        );
+        if (!confirmed) return;
+
+        try {
+            showSyncIndicator('Importing…', 'syncing');
+
+            const userDoc = doc(db, 'users', currentUser.uid);
+            const cloudSnap = await getDoc(userDoc);
+            const cloudData = cloudSnap.exists() ? cloudSnap.data() : {};
+
+            const localTasksData  = JSON.parse(localTasks  || '{}');
+            const localGoalsData  = JSON.parse(localGoals  || '{}');
+            const localNotesData  = JSON.parse(localNotes  || '{}');
+
+            // Merge tasks (combine arrays per date, dedupe by id)
+            const mergedTasks = { ...(cloudData.tasks || {}) };
+            Object.keys(localTasksData).forEach(date => {
+                const existing = mergedTasks[date] || [];
+                const existingIds = new Set(existing.map(t => String(t.id)));
+                const newOnes = (localTasksData[date] || []).filter(t => !existingIds.has(String(t.id)));
+                mergedTasks[date] = [...existing, ...newOnes];
+                if (!mergedTasks[date].length) delete mergedTasks[date];
+            });
+
+            // Merge goals
+            const mergedGoals = { ...(cloudData.weeklyGoals || {}) };
+            Object.keys(localGoalsData).forEach(week => {
+                const existing = mergedGoals[week] || [];
+                const existingIds = new Set(existing.map(g => String(g.id)));
+                const newOnes = (localGoalsData[week] || []).filter(g => !existingIds.has(String(g.id)));
+                mergedGoals[week] = [...existing, ...newOnes];
+                if (!mergedGoals[week].length) delete mergedGoals[week];
+            });
+
+            // Merge notes sections
+            const mergedNotes = { ...(cloudData.notesSections || {}) };
+            Object.keys(localNotesData).forEach(week => {
+                const existing = mergedNotes[week] || [];
+                const existingIds = new Set(existing.map(s => String(s.id)));
+                const newOnes = (localNotesData[week] || []).filter(s => !existingIds.has(String(s.id)));
+                mergedNotes[week] = [...existing, ...newOnes];
+                if (!mergedNotes[week].length) delete mergedNotes[week];
+            });
+
+            await setDoc(userDoc, {
+                tasks: mergedTasks,
+                weeklyGoals: mergedGoals,
+                notesSections: mergedNotes
+            }, { merge: true });
+
+            showSyncIndicator('Imported ✓', 'saved');
+
+            setTimeout(async () => {
+                const s = await getDoc(userDoc);
+                if (s.exists()) {
+                    const d = s.data();
+                    tasksDB = d.tasks || {};
+                    weeklyGoalsDB = d.weeklyGoals || {};
+                    notesSectionsDB = d.notesSections || {};
+                    renderAll();
+                }
+            }, 400);
+        } catch (err) {
+            console.error('Import error:', err);
+            showSyncIndicator('Import failed', 'error');
+            alert('Import failed: ' + err.message);
+        }
+    });
 </script>
 </body>
 </html>
