@@ -1,3 +1,4 @@
+<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +23,7 @@
         }
 
         .app {
-            max-width: 600px;
+            max-width: 1200px;
             margin: 0 auto;
             background: rgba(255,255,255,0.92);
             backdrop-filter: blur(4px);
@@ -30,6 +31,52 @@
             box-shadow: 0 12px 30px rgba(0,0,0,0.1);
             overflow: hidden;
             padding: 1.2rem;
+        }
+
+        /* ─── COUNTDOWN BANNER ─── */
+        .exam-countdown {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 0.9rem 1.2rem;
+            border-radius: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(30,60,114,0.35);
+        }
+        .exam-countdown i {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+        .countdown-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-right: 4px;
+        }
+        .countdown-days {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #fbbf24;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .countdown-unit {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+        .countdown-date {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-left: 8px;
+            padding-left: 8px;
+            border-left: 1px solid rgba(255,255,255,0.3);
         }
 
         /* ─── AUTH SCREEN ─── */
@@ -116,6 +163,13 @@
         }
         .import-btn:hover {
             background: #d1fae5;
+        }
+        .calendar-link-btn {
+            background: #eff6ff;
+            color: #1e3c72;
+        }
+        .calendar-link-btn:hover {
+            background: #dbeafe;
         }
 
         /* ═══ Improved Stats Grid ═══ */
@@ -463,6 +517,47 @@
         .sync-indicator.saved { background: rgba(16,140,90,0.95); }
         .sync-indicator.error { background: rgba(185,28,28,0.95); }
 
+        /* ─── DESKTOP MULTI-COLUMN LAYOUT ─── */
+        @media (min-width: 900px) {
+            .app {
+                max-width: 1300px;
+            }
+            .main-content {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                align-items: start;
+            }
+            .left-column {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .right-column {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .todo-panel {
+                margin-top: 0;
+            }
+            .weekly-goals-section {
+                margin-top: 0;
+            }
+            .weekly-notes-section {
+                margin-top: 0;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .app {
+                max-width: 1500px;
+            }
+        }
+
         @media (max-width: 500px) {
             .task-item { flex-wrap: wrap; border-radius: 1.2rem; padding: 12px; }
             .task-left { width: 100%; margin-bottom: 8px; }
@@ -472,6 +567,8 @@
             .title-section { text-align: center; }
             .week-nav { flex-wrap: wrap; justify-content: center; }
             .week-range { font-size: 0.7rem; }
+            .exam-countdown { padding: 0.7rem 0.9rem; gap: 6px; }
+            .countdown-days { font-size: 1.2rem; }
         }
 
         @media (max-width: 450px) {
@@ -512,6 +609,15 @@
 
 <!-- ═══════════════ MAIN APP ═══════════════ -->
 <div class="app" id="mainApp" style="display:none;">
+    <!-- GATE ECE Countdown Banner -->
+    <div class="exam-countdown" id="examCountdown">
+        <i class="fas fa-graduation-cap"></i>
+        <span class="countdown-label">GATE ECE</span>
+        <span class="countdown-days" id="countdownDays">—</span>
+        <span class="countdown-unit">days left</span>
+        <span class="countdown-date">13 Feb 2027</span>
+    </div>
+
     <div class="header-area">
         <div class="title-section">
             <h1><i class="fas fa-check-circle" style="color:#3b82f6;"></i> to-do</h1>
@@ -526,6 +632,12 @@
                     title="Import data from this device into the cloud">
                 <i class="fas fa-cloud-upload-alt"></i>
             </button>
+            <a class="logout-btn calendar-link-btn" id="calendarLinkBtn"
+               href="calendar.html" target="_blank"
+               title="Open productivity calendar"
+               style="text-decoration:none;">
+                <i class="fas fa-calendar-alt"></i>
+            </a>
             <button class="logout-btn" id="logoutBtn" title="Log out">
                 <i class="fas fa-sign-out-alt"></i>
             </button>
@@ -570,44 +682,50 @@
         <div class="calendar-grid" id="calendarGrid"></div>
     </div>
 
-    <div class="todo-panel">
-        <div class="panel-header">
-            <div class="selected-date-title" id="selectedDayTitle">📅 pick a day</div>
-            <div class="day-stats">
-                <div class="day-progress-sm" id="selectedDayProgressBadge">0%</div>
-                <div class="total-minutes-badge" id="totalMinutesBadge">⏱️ 0 min</div>
+    <div class="main-content">
+        <div class="left-column">
+            <div class="todo-panel">
+                <div class="panel-header">
+                    <div class="selected-date-title" id="selectedDayTitle">📅 pick a day</div>
+                    <div class="day-stats">
+                        <div class="day-progress-sm" id="selectedDayProgressBadge">0%</div>
+                        <div class="total-minutes-badge" id="totalMinutesBadge">⏱️ 0 min</div>
+                    </div>
+                </div>
+                <ul class="tasks-list" id="tasksListContainer">
+                    <li class="empty-message">tap a day to manage tasks</li>
+                </ul>
+                <div class="add-task-form">
+                    <input type="text" id="newTaskInput" placeholder="write a task..." autocomplete="off">
+                    <button class="btn-primary" id="addTaskBtn">+ Add</button>
+                </div>
             </div>
         </div>
-        <ul class="tasks-list" id="tasksListContainer">
-            <li class="empty-message">tap a day to manage tasks</li>
-        </ul>
-        <div class="add-task-form">
-            <input type="text" id="newTaskInput" placeholder="write a task..." autocomplete="off">
-            <button class="btn-primary" id="addTaskBtn">+ Add</button>
-        </div>
-    </div>
 
-    <div class="weekly-goals-section">
-        <h3><i class="fas fa-bullseye" style="color:#3b82f6;"></i> Weekly goals</h3>
-        <div class="add-goal-form">
-            <input type="text" id="newGoalInput" placeholder="e.g., finish project draft" autocomplete="off">
-            <button class="btn-primary" id="addGoalBtn">+ Add goal</button>
-        </div>
-        <ul class="goals-list" id="weeklyGoalsList">
-            <li class="empty-message" style="padding:0.8rem;">🎯 add a goal for this week</li>
-        </ul>
-    </div>
+        <div class="right-column">
+            <div class="weekly-goals-section">
+                <h3><i class="fas fa-bullseye" style="color:#3b82f6;"></i> Weekly goals</h3>
+                <div class="add-goal-form">
+                    <input type="text" id="newGoalInput" placeholder="e.g., finish project draft" autocomplete="off">
+                    <button class="btn-primary" id="addGoalBtn">+ Add goal</button>
+                </div>
+                <ul class="goals-list" id="weeklyGoalsList">
+                    <li class="empty-message" style="padding:0.8rem;">🎯 add a goal for this week</li>
+                </ul>
+            </div>
 
-    <div class="weekly-notes-section">
-        <div class="notes-header">
-            <h3><i class="fas fa-pen-fancy"></i> Week notes</h3>
-            <div class="notes-controls">
-                <button id="addSectionBtn"><i class="fas fa-plus"></i> Section</button>
-                <button id="clearSectionsBtn" class="danger"><i class="fas fa-trash-alt"></i> Clear</button>
+            <div class="weekly-notes-section">
+                <div class="notes-header">
+                    <h3><i class="fas fa-pen-fancy"></i> Week notes</h3>
+                    <div class="notes-controls">
+                        <button id="addSectionBtn"><i class="fas fa-plus"></i> Section</button>
+                        <button id="clearSectionsBtn" class="danger"><i class="fas fa-trash-alt"></i> Clear</button>
+                    </div>
+                </div>
+                <div class="section-container" id="sectionContainer"></div>
+                <div class="weekly-meta-hint"><i class="fas fa-cloud"></i> auto-synced to cloud</div>
             </div>
         </div>
-        <div class="section-container" id="sectionContainer"></div>
-        <div class="weekly-meta-hint"><i class="fas fa-cloud"></i> auto-synced to cloud</div>
     </div>
 
     <footer>✓ tasks + minutes tracked · weekly goals & rich notes · synced via Firebase</footer>
@@ -635,7 +753,7 @@
     // ═══════════════════════════════════════════════════════════
     // 🔥🔥🔥 REPLACE WITH YOUR FIREBASE CONFIG 🔥🔥🔥
     // ═══════════════════════════════════════════════════════════
-      const firebaseConfig = {
+     const firebaseConfig = {
         apiKey: "AIzaSyATwfTsAiKnTIt6y1tr4fXRN-LOnS-FmCg",
         authDomain: "to-do-3be56.firebaseapp.com",
         projectId: "to-do-3be56",
@@ -690,6 +808,7 @@
     const logoutBtn = document.getElementById('logoutBtn');
     const syncIndicator = document.getElementById('syncIndicator');
     const syncIndicatorText = document.getElementById('syncIndicatorText');
+    const countdownDays = document.getElementById('countdownDays');
 
     let authMode = 'login';
 
@@ -754,6 +873,14 @@
         const { hour, minute } = getCurrentISTDate();
         const minsLeft = (23 - hour) * 60 + (59 - minute);
         document.getElementById("hoursLeftToday").innerText = Math.max(0, Math.floor(minsLeft / 60));
+    }
+
+    function updateGateCountdown() {
+        const now = new Date();
+        const examDate = new Date('2027-02-13T00:00:00+05:30');
+        const diffMs = examDate - now;
+        const diffDays = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+        countdownDays.textContent = diffDays;
     }
 
     function getDayCompletionPercent(dateStr) {
@@ -1070,10 +1197,12 @@
 
             updateDaysLeftInMonth();
             updateHoursLeftToday();
+            updateGateCountdown();
             if (!window.__istTimer) {
                 window.__istTimer = setInterval(() => {
                     updateHoursLeftToday();
                     updateDaysLeftInMonth();
+                    updateGateCountdown();
                 }, 60000);
             }
         } else {
@@ -1599,66 +1728,66 @@
     });
 
     // ═══════════════════════════════════════════════════════════
-// KEYBOARD NAVIGATION — Left/Right arrows to move between days
-// ═══════════════════════════════════════════════════════════
-document.addEventListener('keydown', (e) => {
-    // Skip if user is typing in an input, textarea, or contenteditable
-    const tag = (e.target.tagName || '').toLowerCase();
-    const isEditable =
-        tag === 'input' ||
-        tag === 'textarea' ||
-        e.target.isContentEditable;
-    if (isEditable) return;
+    // KEYBOARD NAVIGATION — Left/Right arrows to move between days
+    // ═══════════════════════════════════════════════════════════
+    document.addEventListener('keydown', (e) => {
+        // Skip if user is typing in an input, textarea, or contenteditable
+        const tag = (e.target.tagName || '').toLowerCase();
+        const isEditable =
+            tag === 'input' ||
+            tag === 'textarea' ||
+            e.target.isContentEditable;
+        if (isEditable) return;
 
-    // Skip if modal/auth is open
-    if (!mainApp || mainApp.style.display === 'none') return;
+        // Skip if modal/auth is open
+        if (!mainApp || mainApp.style.display === 'none') return;
 
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        e.preventDefault();
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
 
-        const weekDates = getWeekDatesArray(currentMonday);
-        const weekStrs = weekDates.map(d => formatYMD(d));
-        const idx = weekStrs.indexOf(selectedDateStr);
+            const weekDates = getWeekDatesArray(currentMonday);
+            const weekStrs = weekDates.map(d => formatYMD(d));
+            const idx = weekStrs.indexOf(selectedDateStr);
 
-        if (e.key === 'ArrowRight') {
-            if (idx === 6) {
-                // past Sunday → next week, select Monday
-                currentMonday.setDate(currentMonday.getDate() + 7);
-                currentMonday = getMonday(currentMonday);
-                const newWeek = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
-                selectedDateStr = newWeek[0];
+            if (e.key === 'ArrowRight') {
+                if (idx === 6) {
+                    // past Sunday → next week, select Monday
+                    currentMonday.setDate(currentMonday.getDate() + 7);
+                    currentMonday = getMonday(currentMonday);
+                    const newWeek = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
+                    selectedDateStr = newWeek[0];
+                } else {
+                    selectedDateStr = weekStrs[idx + 1] || weekStrs[0];
+                }
             } else {
-                selectedDateStr = weekStrs[idx + 1] || weekStrs[0];
+                if (idx === 0) {
+                    // before Monday → previous week, select Sunday
+                    currentMonday.setDate(currentMonday.getDate() - 7);
+                    currentMonday = getMonday(currentMonday);
+                    const newWeek = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
+                    selectedDateStr = newWeek[6];
+                } else {
+                    selectedDateStr = weekStrs[idx - 1] || weekStrs[0];
+                }
             }
-        } else {
-            if (idx === 0) {
-                // before Monday → previous week, select Sunday
-                currentMonday.setDate(currentMonday.getDate() - 7);
-                currentMonday = getMonday(currentMonday);
-                const newWeek = getWeekDatesArray(currentMonday).map(d => formatYMD(d));
-                selectedDateStr = newWeek[6];
-            } else {
-                selectedDateStr = weekStrs[idx - 1] || weekStrs[0];
-            }
+
+            renderCalendar();
+            renderTodoList();
+
+            // Smooth-scroll selected card into view (for narrow screens)
+            setTimeout(() => {
+                const active = document.querySelector('.day-card.active');
+                if (active && active.scrollIntoView) {
+                    active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                }
+            }, 50);
         }
 
-        renderCalendar();
-        renderTodoList();
-
-        // Smooth-scroll selected card into view (for narrow screens)
-        setTimeout(() => {
-            const active = document.querySelector('.day-card.active');
-            if (active && active.scrollIntoView) {
-                active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-            }
-        }, 50);
-    }
-
-    // Optional bonus: 'T' key jumps to today
-    if (e.key === 't' || e.key === 'T') {
-        goTodayWeek();
-    }
-});
+        // Optional bonus: 'T' key jumps to today
+        if (e.key === 't' || e.key === 'T') {
+            goTodayWeek();
+        }
+    });
 </script>
 </body>
 </html>
