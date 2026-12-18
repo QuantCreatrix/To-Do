@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📅 Productivity Calendar · Goals & Checkpoints</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #eef6fa 0%, #d5e6ef 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .calendar-app {
+      max-width: 700px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 28px;
+      box-shadow: 0 12px 40px rgba(0, 20, 30, 0.12), 0 4px 12px rgba(0, 0, 0, 0.03);
+      padding: 16px 18px 20px;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .month-year {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-year h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #0a2a38;
+      letter-spacing: -0.2px;
+      min-width: 110px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 3px;
+    }
+
+    .nav-btn {
+      background: white;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.12s;
+      color: #1a4658;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+    }
+
+    .nav-btn:hover {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 40, 60, 0.08);
+      transform: scale(0.92);
+    }
+
+    .today-btn {
+      background: #d0e4ed;
+      padding: 0 12px;
+      width: auto;
+      font-weight: 500;
+      font-size: 0.7rem;
+      color: #043e54;
+      gap: 4px;
+    }
+
+    .back-link {
+      background: #eef2f9;
+      color: #1e3c72;
+      padding: 0 12px;
+      width: auto;
+      font-weight: 600;
+      font-size: 0.7rem;
+      gap: 5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .back-link:hover { background: #dbeafe; }
+
+    /* calendar grid - compact */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .day-name {
+      text-align: center;
+      font-weight: 600;
+      color: #1f5368;
+      padding: 2px 0 2px;
+      font-size: 0.6rem;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    .day-cell {
+      position: relative;
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(2px);
+      border-radius: 14px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      transition: 0.08s;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      min-height: 34px;
+    }
+
+    .day-cell:hover {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: #aac9db;
+      box-shadow: 0 2px 8px rgba(20, 70, 100, 0.05);
+      transform: translateY(-1px);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      box-shadow: none;
+      border: 1px solid transparent;
+      pointer-events: none;
+    }
+
+    .day-number {
+      font-weight: 500;
+      font-size: 0.8rem;
+      color: #123b4d;
+      line-height: 1;
+    }
+
+    .day-cell.empty .day-number {
+      opacity: 0.12;
+    }
+
+    /* Highlight states */
+    .day-cell.has-goals {
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border-color: rgba(249, 115, 22, 0.35);
+    }
+    .day-cell.has-goals .day-number { color: #9a3412; }
+
+    .day-cell.has-checkpoints {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .day-cell.has-checkpoints .day-number { color: #166534; }
+
+    .day-cell.has-both {
+      background: linear-gradient(135deg, #ffedd5 0%, #dcfce7 100%);
+      border-color: rgba(249, 115, 22, 0.35);
+    }
+    .day-cell.has-both .day-number { color: #7c4a1e; }
+
+    .day-cell.is-today {
+      box-shadow: 0 0 0 2px #fb923c, 0 0 0 4px rgba(251,146,60,0.15);
+    }
+    .day-cell.is-today::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border: 1.5px dashed #f97316;
+      border-radius: 12px;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    /* small pin dots */
+    .pin-indicators {
+      display: flex;
+      gap: 3px;
+      margin-top: 2px;
+      align-items: center;
+      justify-content: center;
+    }
+    .dot-goal {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f97316;
+    }
+    .dot-check {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    /* legend */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 10px;
+      font-size: 0.62rem;
+      color: #4a6b7d;
+      opacity: 0.8;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* notes section */
+    .notes-section {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(4px);
+      border-radius: 20px;
+      padding: 12px 14px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .notes-header h4 {
+      font-size: 0.8rem;
+      color: #1f5368;
+      font-weight: 600;
+    }
+
+    .section-controls {
+      display: flex;
+      gap: 4px;
+    }
+
+    .section-controls button {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid #c4d5e0;
+      border-radius: 30px;
+      padding: 4px 12px;
+      font-size: 0.65rem;
+      cursor: pointer;
+      transition: 0.1s;
+      color: #1a4658;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .section-controls button:hover {
+      background: white;
+      border-color: #7aadc7;
+    }
+
+    .section-controls button.danger {
+      color: #b06a7a;
+    }
+
+    .section-controls button.danger:hover {
+      background: #f5d6da;
+      border-color: #c97a8a;
+    }
+
+    .section-container {
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .section-item {
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 16px;
+      padding: 8px 12px 10px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(200, 215, 225, 0.3);
+      transition: 0.1s;
+    }
+
+    .section-item:hover {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: #b8d3e2;
+    }
+
+    .section-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .section-title-bar input {
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: #0a3a4e;
+      padding: 2px 0;
+      outline: none;
+      flex: 1;
+      border-bottom: 1px solid transparent;
+    }
+
+    .section-title-bar input:focus {
+      border-bottom-color: #7ab7d4;
+    }
+
+    .section-title-bar .remove-section {
+      background: none;
+      border: none;
+      color: #b06a7a;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 0 6px;
+      border-radius: 20px;
+      transition: 0.1s;
+    }
+
+    .section-title-bar .remove-section:hover {
+      color: #a04050;
+      background: #f5d6da;
+    }
+
+    .section-content {
+      width: 100%;
+      min-height: 50px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.3);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      outline: none;
+      transition: 0.1s;
+      color: #113d4f;
+    }
+
+    .section-content:focus {
+      border-color: #7ab7d4;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(70, 160, 200, 0.06);
+    }
+
+    .section-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin: 2px 0 4px;
+      align-items: center;
+    }
+
+    .section-toolbar button {
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid #d5e3ea;
+      border-radius: 20px;
+      width: 26px;
+      height: 26px;
+      font-size: 0.65rem;
+      cursor: pointer;
+      transition: 0.08s;
+      color: #1f4a5e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-toolbar button:hover {
+      background: white;
+      border-color: #7aadc7;
+    }
+
+    .section-toolbar .sep {
+      width: 1px;
+      height: 18px;
+      background: #c4d5e0;
+      margin: 0 2px;
+    }
+
+    .footer-meta {
+      margin-top: 10px;
+      color: #487487;
+      font-size: 0.6rem;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0.5;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 20, 30, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 14px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: white;
+      max-width: 440px;
+      width: 100%;
+      max-height: 88vh;
+      border-radius: 30px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.22);
+      animation: floatUp 0.2s ease;
+      position: relative;
+    }
+
+    @keyframes floatUp {
+      0% { transform: scale(0.94) translateY(12px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: #f1f5f9;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #64748b;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .modal-close:hover { background: #e2e8f0; color: #334155; }
+
+    .modal-header {
+      padding: 1rem 1.3rem 0.5rem;
+      border-bottom: 1px solid #eef2f9;
+    }
+    .modal-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1e3a5f;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .modal-subdate {
+      font-size: 0.68rem;
+      color: #5b6e8c;
+      font-weight: 500;
+    }
+
+    .modal-tabs {
+      display: flex;
+      padding: 0 1.3rem;
+      border-bottom: 1px solid #eef2f9;
+      gap: 4px;
+    }
+    .modal-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 10px 6px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .modal-tab:hover { color: #1e3a5f; background: #f8fafc; }
+    .modal-tab.active-goals {
+      color: #ea580c;
+      border-bottom-color: #f97316;
+    }
+    .modal-tab.active-checkpoints {
+      color: #15803d;
+      border-bottom-color: #22c55e;
+    }
+    .modal-tab .tab-count {
+      background: #f1f5f9;
+      border-radius: 20px;
+      font-size: 0.6rem;
+      padding: 1px 6px;
+      color: #475569;
+    }
+    .modal-tab.active-goals .tab-count { background: #ffedd5; color: #c2410c; }
+    .modal-tab.active-checkpoints .tab-count { background: #dcfce7; color: #15803d; }
+
+    .modal-body {
+      padding: 0.9rem 1.2rem 1rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-list {
+      list-style: none;
+      margin: 0 0 10px;
+    }
+    .modal-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fafcff;
+      border: 1px solid #eef2fc;
+      border-radius: 40px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      transition: 0.1s;
+    }
+    .modal-item:hover { border-color: #cbd5e1; background: white; }
+    .modal-item input[type="text"] {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: #1a2634;
+      padding: 2px 0;
+      outline: none;
+      min-width: 0;
+    }
+    .modal-item input[type="text"]:focus {
+      border-bottom: 1px solid #3b82f6;
+    }
+    .modal-item.is-done input[type="text"] {
+      text-decoration: line-through;
+      color: #8b9ab0;
+    }
+    .modal-item .remove-item {
+      background: none;
+      border: none;
+      color: #b91c1c;
+      opacity: 0.55;
+      cursor: pointer;
+      padding: 3px 5px;
+      font-size: 0.8rem;
+    }
+    .modal-item .remove-item:hover { opacity: 1; }
+
+    .modal-item.goal-item input[type="checkbox"] { accent-color: #f97316; }
+    .modal-item.checkpoint-item input[type="checkbox"] { accent-color: #22c55e; }
+
+    .modal-item .item-icon {
+      font-size: 0.72rem;
+      width: 14px;
+      text-align: center;
+    }
+    .modal-item.goal-item .item-icon { color: #f97316; }
+    .modal-item.checkpoint-item .item-icon { color: #22c55e; }
+
+    .modal-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .modal-add-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 50px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.8rem;
+      background: white;
+      min-width: 0;
+    }
+    .modal-add-row input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.08);
+    }
+    .modal-add-btn {
+      background: #1e3c72;
+      color: white;
+      border: none;
+      padding: 0 16px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .modal-add-btn.goal-add { background: #ea580c; }
+    .modal-add-btn.goal-add:hover { background: #c2410c; }
+    .modal-add-btn.checkpoint-add { background: #15803d; }
+    .modal-add-btn.checkpoint-add:hover { background: #166534; }
+    .modal-add-btn:active { transform: scale(0.96); }
+
+    .modal-footer {
+      padding: 0.7rem 1.2rem 1rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid #eef2f9;
+    }
+    .modal-footer button {
+      padding: 8px 20px;
+      border-radius: 50px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #1e3c72;
+      color: white;
+    }
+    .modal-footer button:hover { background: #0e2a4f; }
+
+    .modal-empty {
+      text-align: center;
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 0.75rem;
+      padding: 10px 0;
+    }
+
+    @media (max-width: 460px) {
+      .calendar-app { padding: 10px 10px 14px; }
+      .month-year h2 { font-size: 1rem; min-width: 80px; }
+      .day-cell { min-height: 28px; border-radius: 10px; }
+      .day-number { font-size: 0.7rem; }
+      .modal-card { border-radius: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="calendar-app">
+  <!-- header -->
+  <div class="header">
+    <div class="month-year">
+      <h2 id="monthDisplay">January 2026</h2>
+      <div class="nav-buttons">
+        <button class="nav-btn" id="prevMonthBtn"><i class="fas fa-chevron-left"></i></button>
+        <button class="nav-btn" id="nextMonthBtn"><i class="fas fa-chevron-right"></i></button>
+        <button class="nav-btn today-btn" id="todayBtn"><i class="fas fa-calendar-day"></i> Today</button>
+        <a class="nav-btn back-link" href="index.html" title="Back to to-do">
+          <i class="fas fa-arrow-left"></i> To-do
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- calendar -->
+  <div class="calendar-grid" id="calendarGrid"></div>
+
+  <!-- legend -->
+  <div class="legend-row">
+    <span class="legend-item">
+      <span class="legend-swatch" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border-color:#fb923c;"></span>
+      Goals
+    </span>
+    <span class="legend-item">
+      <span class="legend-swatch" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#4ade80;"></span>
+      Checkpoints
+    </span>
+    <span class="legend-item">
+      <span class="legend-swatch" style="background:linear-gradient(135deg,#ffedd5,#dcfce7);border-color:#fb923c;"></span>
+      Both
+    </span>
+    <span class="legend-item">
+      <span class="legend-swatch" style="background:transparent;border:1.5px dashed #f97316;"></span>
+      Today
+    </span>
+  </div>
+
+  <!-- notes section -->
+  <div class="notes-section">
+    <div class="notes-header">
+      <h4><i class="fas fa-pencil-alt" style="margin-right:6px;"></i>Monthly Notes</h4>
+      <div class="section-controls">
+        <button id="addSectionBtn"><i class="fas fa-plus"></i> Section</button>
+        <button id="clearAllSectionsBtn" class="danger"><i class="fas fa-trash-alt"></i> Clear</button>
+      </div>
+    </div>
+    <div class="section-container" id="sectionContainer"></div>
+  </div>
+
+  <div class="footer-meta">💾 Auto-saved · click date to manage goals & checkpoints</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal-card">
+    <button class="modal-close" id="modalCloseBtn" title="Close"><i class="fas fa-times"></i></button>
+
+    <div class="modal-header">
+      <h3><i class="far fa-calendar-check" style="color:#3b82f6;"></i> <span id="modalDayTitle">Day</span></h3>
+      <div class="modal-subdate" id="modalDaySubtitle">—</div>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="modal-tab" id="tabGoalsBtn" data-tab="goals">
+        <i class="fas fa-bullseye"></i>
+        Goals
+        <span class="tab-count" id="goalsTabCount">0</span>
+      </button>
+      <button class="modal-tab" id="tabCheckpointsBtn" data-tab="checkpoints">
+        <i class="fas fa-flag-checkered"></i>
+        Checkpoints
+        <span class="tab-count" id="checkpointsTabCount">0</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- GOALS PANE -->
+      <div id="goalsPane">
+        <ul class="modal-list" id="modalGoalsList"></ul>
+        <div class="modal-add-row">
+          <input type="text" id="newGoalItemInput" placeholder="Add a goal…" autocomplete="off" />
+          <button class="modal-add-btn goal-add" id="addGoalItemBtn">+ Add</button>
+        </div>
+      </div>
+
+      <!-- CHECKPOINTS PANE -->
+      <div id="checkpointsPane" style="display:none;">
+        <ul class="modal-list" id="modalCheckpointsList"></ul>
+        <div class="modal-add-row">
+          <input type="text" id="newCheckpointItemInput" placeholder="Add a checkpoint…" autocomplete="off" />
+          <button class="modal-add-btn checkpoint-add" id="addCheckpointItemBtn">+ Add</button>
+        </div>
+        <div style="font-size:0.65rem;color:#94a3b8;margin-top:8px;text-align:center;">
+          <i class="fas fa-info-circle"></i> Tick a checkpoint when you complete it.
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="modalDoneBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- state ----------
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth();
+
+    // Persisted data
+    let goalsData = {};        // { "YYYY-MM-DD": [ {id, text, completed} ] }
+    let checkpointsData = {};  // { "YYYY-MM-DD": [ {id, text, completed, completedOn} ] }
+    let sectionsData = {};     // { "YYYY-MM": [ {id, title, content} ] }
+    let sectionCounter = Date.now();
+
+    // Modal state
+    let modalDateStr = null;
+    let modalTab = 'goals';
+
+    // DOM
+    const monthDisplay = document.getElementById('monthDisplay');
+    const calendarGrid = document.getElementById('calendarGrid');
+    const prevBtn = document.getElementById('prevMonthBtn');
+    const nextBtn = document.getElementById('nextMonthBtn');
+    const todayBtn = document.getElementById('todayBtn');
+    const sectionContainer = document.getElementById('sectionContainer');
+    const addSectionBtn = document.getElementById('addSectionBtn');
+    const clearAllSectionsBtn = document.getElementById('clearAllSectionsBtn');
+
+    // Modal refs
+    const dayModal = document.getElementById('dayModal');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalDoneBtn = document.getElementById('modalDoneBtn');
+    const modalDayTitle = document.getElementById('modalDayTitle');
+    const modalDaySubtitle = document.getElementById('modalDaySubtitle');
+    const tabGoalsBtn = document.getElementById('tabGoalsBtn');
+    const tabCheckpointsBtn = document.getElementById('tabCheckpointsBtn');
+    const goalsTabCount = document.getElementById('goalsTabCount');
+    const checkpointsTabCount = document.getElementById('checkpointsTabCount');
+    const goalsPane = document.getElementById('goalsPane');
+    const checkpointsPane = document.getElementById('checkpointsPane');
+    const modalGoalsList = document.getElementById('modalGoalsList');
+    const modalCheckpointsList = document.getElementById('modalCheckpointsList');
+    const newGoalItemInput = document.getElementById('newGoalItemInput');
+    const newCheckpointItemInput = document.getElementById('newCheckpointItemInput');
+    const addGoalItemBtn = document.getElementById('addGoalItemBtn');
+    const addCheckpointItemBtn = document.getElementById('addCheckpointItemBtn');
+
+    // ---------- storage ----------
+    function loadFromLocalStorage() {
+      try {
+        const rawGoals = localStorage.getItem('prod_cal_goals_v2');
+        if (rawGoals) goalsData = JSON.parse(rawGoals);
+
+        // Migration from old version where goals were stored as raw text under 'prod_cal_goals'
+        const oldGoals = localStorage.getItem('prod_cal_goals');
+        if (oldGoals && !rawGoals) {
+          const oldParsed = JSON.parse(oldGoals);
+          goalsData = {};
+          Object.keys(oldParsed).forEach(date => {
+            const text = oldParsed[date];
+            if (text && typeof text === 'string' && text.trim()) {
+              goalsData[date] = [{
+                id: Date.now() + Math.random(),
+                text, completed: false
+              }];
+            }
+          });
+          localStorage.setItem('prod_cal_goals_v2', JSON.stringify(goalsData));
+        }
+
+        const rawChecks = localStorage.getItem('prod_cal_checkpoints');
+        if (rawChecks) checkpointsData = JSON.parse(rawChecks);
+
+        const rawSections = localStorage.getItem('prod_cal_sections');
+        if (rawSections) {
+          const parsed = JSON.parse(rawSections);
+          if (Array.isArray(parsed)) {
+            sectionsData = {};
+            const monthKey = getMonthKey(currentYear, currentMonth);
+            sectionsData[monthKey] = parsed;
+          } else {
+            sectionsData = parsed;
+          }
+        }
+      } catch (_) { /* ignore */ }
+    }
+
+    function saveGoals() { localStorage.setItem('prod_cal_goals_v2', JSON.stringify(goalsData)); }
+    function saveCheckpoints() { localStorage.setItem('prod_cal_checkpoints', JSON.stringify(checkpointsData)); }
+    function saveSections() { localStorage.setItem('prod_cal_sections', JSON.stringify(sectionsData)); }
+
+    function getMonthKey(year, month) {
+      return `${year}-${String(month + 1).padStart(2, '0')}`;
+    }
+
+    function formatDateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function hasDayGoals(dateStr) {
+      const l = goalsData[dateStr];
+      return Array.isArray(l) && l.length > 0;
+    }
+    function hasCheckpoints(dateStr) {
+      const l = checkpointsData[dateStr];
+      return Array.isArray(l) && l.length > 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>]/g, m =>
+        m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    }
+
+    // ---------- render calendar ----------
+    function renderCalendar() {
+      const year = currentYear;
+      const month = currentMonth;
+      const today = new Date();
+      const todayStr = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+      const monthName = new Date(year, month).toLocaleString('default', { month: 'long' });
+      monthDisplay.textContent = `${monthName} ${year}`;
+
+      renderSections();
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      for (let d of dayNames) {
+        html += `<div class="day-name">${d}</div>`;
+      }
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="day-cell empty"><div class="day-number"></div></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = formatDateKey(year, month, day);
+        const hasG = hasDayGoals(dateKey);
+        const hasC = hasCheckpoints(dateKey);
+
+        let classes = 'day-cell';
+        if (hasG && hasC) classes += ' has-both';
+        else if (hasG) classes += ' has-goals';
+        else if (hasC) classes += ' has-checkpoints';
+        if (dateKey === todayStr) classes += ' is-today';
+
+        const indicators = [];
+        if (hasG) indicators.push('<span class="dot-goal"></span>');
+        if (hasC) indicators.push('<span class="dot-check"></span>');
+
+        html += `<div class="${classes}" data-date="${dateKey}">`;
+        html += `<div class="day-number">${day}</div>`;
+        if (indicators.length) {
+          html += `<div class="pin-indicators">${indicators.join('')}</div>`;
+        }
+        html += `</div>`;
+      }
+
+      calendarGrid.innerHTML = html;
+
+      document.querySelectorAll('.day-cell:not(.empty)').forEach(cell => {
+        cell.addEventListener('click', function() {
+          const dateKey = this.dataset.date;
+          if (dateKey) openDayModal(dateKey);
+        });
+      });
+    }
+
+    // ---------- sections ----------
+    function getCurrentSections() {
+      const key = getMonthKey(currentYear, currentMonth);
+      if (!sectionsData[key]) sectionsData[key] = [];
+      return sectionsData[key];
+    }
+
+    function renderSections() {
+      const sections = getCurrentSections();
+      sectionContainer.innerHTML = '';
+      if (sections.length === 0) {
+        sectionContainer.innerHTML = '<div style="color:#6a8b9b; padding: 8px 0; font-size:0.8rem; text-align:center;">No sections. Click "Section" to add.</div>';
+        return;
+      }
+      sections.forEach((sec, idx) => {
+        const div = document.createElement('div');
+        div.className = 'section-item';
+
+        const titleBar = document.createElement('div');
+        titleBar.className = 'section-title-bar';
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.placeholder = 'Section title';
+        titleInput.value = sec.title || '';
+        titleInput.addEventListener('input', function() {
+          sections[idx].title = this.value;
+          saveSections();
+        });
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-section';
+        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+        removeBtn.addEventListener('click', function() {
+          sections.splice(idx, 1);
+          if (sections.length === 0) delete sectionsData[getMonthKey(currentYear, currentMonth)];
+          saveSections();
+          renderSections();
+        });
+        titleBar.appendChild(titleInput);
+        titleBar.appendChild(removeBtn);
+        div.appendChild(titleBar);
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'section-toolbar';
+        const cmds = [
+          { cmd: 'bold', icon: '<b>B</b>' },
+          { cmd: 'italic', icon: '<i>I</i>' },
+          { cmd: 'underline', icon: '<u>U</u>' },
+          { sep: true },
+          { cmd: 'insertUnorderedList', icon: '<i class="fas fa-list-ul"></i>' },
+          { cmd: 'insertOrderedList', icon: '<i class="fas fa-list-ol"></i>' },
+          { sep: true },
+          { cmd: 'removeFormat', icon: '<i class="fas fa-eraser"></i>' }
+        ];
+        cmds.forEach(item => {
+          if (item.sep) {
+            const sep = document.createElement('span');
+            sep.className = 'sep';
+            toolbar.appendChild(sep);
+            return;
+          }
+          const btn = document.createElement('button');
+          btn.innerHTML = item.icon;
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const content = div.querySelector('.section-content');
+            content.focus();
+            document.execCommand(item.cmd, false, null);
+            setTimeout(() => {
+              sections[idx].content = content.innerHTML;
+              saveSections();
+            }, 50);
+          });
+          toolbar.appendChild(btn);
+        });
+        div.appendChild(toolbar);
+
+        const content = document.createElement('div');
+        content.className = 'section-content';
+        content.contentEditable = true;
+        content.innerHTML = sec.content || '';
+        content.addEventListener('input', function() {
+          sections[idx].content = this.innerHTML;
+          saveSections();
+        });
+        div.appendChild(content);
+        sectionContainer.appendChild(div);
+      });
+    }
+
+    function addNewSection() {
+      const sections = getCurrentSections();
+      sections.push({
+        id: ++sectionCounter,
+        title: `Section ${sections.length + 1}`,
+        content: ''
+      });
+      saveSections();
+      renderSections();
+      const items = sectionContainer.querySelectorAll('.section-item');
+      if (items.length > 0) {
+        const last = items[items.length - 1];
+        const input = last.querySelector('.section-title-bar input');
+        if (input) setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function clearAllSections() {
+      const key = getMonthKey(currentYear, currentMonth);
+      if (sectionsData[key] && sectionsData[key].length > 0) {
+        if (confirm('Delete all sections for this month?')) {
+          delete sectionsData[key];
+          saveSections();
+          renderSections();
+        }
+      }
+    }
+
+    // ---------- modal ----------
+    function openDayModal(dateStr) {
+      modalDateStr = dateStr;
+      modalTab = 'goals';
+      switchModalTab('goals');
+
+      const d = new Date(dateStr + 'T12:00:00');
+      modalDayTitle.textContent = d.toLocaleDateString('default', {
+        weekday: 'long', day: 'numeric', month: 'short'
+      });
+      modalDaySubtitle.textContent = d.toLocaleDateString('default', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      renderModalLists();
+      dayModal.classList.add('active');
+      renderCalendar();
+    }
+
+    function closeDayModal() {
+      dayModal.classList.remove('active');
+      modalDateStr = null;
+    }
+
+    function switchModalTab(tab) {
+      modalTab = tab;
+      if (tab === 'goals') {
+        tabGoalsBtn.classList.add('active-goals');
+        tabCheckpointsBtn.classList.remove('active-checkpoints');
+        goalsPane.style.display = 'block';
+        checkpointsPane.style.display = 'none';
+        setTimeout(() => newGoalItemInput.focus(), 50);
+      } else {
+        tabCheckpointsBtn.classList.add('active-checkpoints');
+        tabGoalsBtn.classList.remove('active-goals');
+        goalsPane.style.display = 'none';
+        checkpointsPane.style.display = 'block';
+        setTimeout(() => newCheckpointItemInput.focus(), 50);
+      }
+    }
+
+    function renderModalLists() {
+      if (!modalDateStr) return;
+      const goals = goalsData[modalDateStr] || [];
+      const checks = checkpointsData[modalDateStr] || [];
+
+      goalsTabCount.textContent = goals.length;
+      checkpointsTabCount.textContent = checks.length;
+
+      // Goals
+      if (!goals.length) {
+        modalGoalsList.innerHTML = '<li class="modal-empty">No goals yet. Add one below.</li>';
+      } else {
+        modalGoalsList.innerHTML = '';
+        goals.forEach((g, idx) => {
+          const li = document.createElement('li');
+          li.className = `modal-item goal-item ${g.completed ? 'is-done' : ''}`;
+          li.innerHTML = `
+            <span class="item-icon"><i class="fas fa-bullseye"></i></span>
+            <input type="checkbox" ${g.completed ? 'checked' : ''}>
+            <input type="text" value="${escapeHtml(g.text)}" placeholder="goal text">
+            <button class="remove-item"><i class="fas fa-trash-alt"></i></button>
+          `;
+          const chk = li.querySelector('input[type="checkbox"]');
+          const txt = li.querySelector('input[type="text"]');
+          const rm  = li.querySelector('.remove-item');
+
+          chk.addEventListener('change', () => {
+            g.completed = chk.checked;
+            li.classList.toggle('is-done', chk.checked);
+            saveGoals();
+          });
+          txt.addEventListener('input', () => { g.text = txt.value; saveGoals(); });
+          rm.addEventListener('click', () => {
+            goals.splice(idx, 1);
+            if (!goals.length) delete goalsData[modalDateStr];
+            saveGoals();
+            renderModalLists();
+            renderCalendar();
+          });
+          modalGoalsList.appendChild(li);
+        });
+      }
+
+      // Checkpoints
+      if (!checks.length) {
+        modalCheckpointsList.innerHTML = '<li class="modal-empty">No checkpoints yet. Add one below.</li>';
+      } else {
+        modalCheckpointsList.innerHTML = '';
+        checks.forEach((c, idx) => {
+          const li = document.createElement('li');
+          li.className = `modal-item checkpoint-item ${c.completed ? 'is-done' : ''}`;
+          li.innerHTML = `
+            <span class="item-icon"><i class="fas fa-flag-checkered"></i></span>
+            <input type="checkbox" ${c.completed ? 'checked' : ''}>
+            <input type="text" value="${escapeHtml(c.text)}" placeholder="checkpoint text">
+            <button class="remove-item"><i class="fas fa-trash-alt"></i></button>
+          `;
+          const chk = li.querySelector('input[type="checkbox"]');
+          const txt = li.querySelector('input[type="text"]');
+          const rm  = li.querySelector('.remove-item');
+
+          chk.addEventListener('change', () => {
+            c.completed = chk.checked;
+            if (c.completed) c.completedOn = new Date().toISOString().slice(0, 10);
+            else delete c.completedOn;
+            li.classList.toggle('is-done', chk.checked);
+            saveCheckpoints();
+          });
+          txt.addEventListener('input', () => { c.text = txt.value; saveCheckpoints(); });
+          rm.addEventListener('click', () => {
+            checks.splice(idx, 1);
+            if (!checks.length) delete checkpointsData[modalDateStr];
+            saveCheckpoints();
+            renderModalLists();
+            renderCalendar();
+          });
+          modalCheckpointsList.appendChild(li);
+        });
+      }
+    }
+
+    function addGoalItem() {
+      const text = newGoalItemInput.value.trim();
+      if (!text || !modalDateStr) return;
+      if (!goalsData[modalDateStr]) goalsData[modalDateStr] = [];
+      goalsData[modalDateStr].push({
+        id: Date.now() + Math.random(),
+        text,
+        completed: false
+      });
+      newGoalItemInput.value = '';
+      saveGoals();
+      renderModalLists();
+      renderCalendar();
+    }
+
+    function addCheckpointItem() {
+      const text = newCheckpointItemInput.value.trim();
+      if (!text || !modalDateStr) return;
+      if (!checkpointsData[modalDateStr]) checkpointsData[modalDateStr] = [];
+      checkpointsData[modalDateStr].push({
+        id: Date.now() + Math.random(),
+        text,
+        completed: false
+      });
+      newCheckpointItemInput.value = '';
+      saveCheckpoints();
+      renderModalLists();
+      renderCalendar();
+    }
+
+    // ---------- navigation ----------
+    function goPrevMonth() {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderCalendar();
+    }
+
+    function goNextMonth() {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar();
+    }
+
+    function goToday() {
+      const now = new Date();
+      currentYear = now.getFullYear();
+      currentMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    // ---------- event listeners ----------
+    prevBtn.addEventListener('click', goPrevMonth);
+    nextBtn.addEventListener('click', goNextMonth);
+    todayBtn.addEventListener('click', goToday);
+    addSectionBtn.addEventListener('click', addNewSection);
+    clearAllSectionsBtn.addEventListener('click', clearAllSections);
+
+    modalCloseBtn.addEventListener('click', closeDayModal);
+    modalDoneBtn.addEventListener('click', closeDayModal);
+    dayModal.addEventListener('click', (e) => {
+      if (e.target === dayModal) closeDayModal();
+    });
+
+    tabGoalsBtn.addEventListener('click', () => switchModalTab('goals'));
+    tabCheckpointsBtn.addEventListener('click', () => switchModalTab('checkpoints'));
+
+    addGoalItemBtn.addEventListener('click', addGoalItem);
+    addCheckpointItemBtn.addEventListener('click', addCheckpointItem);
+    newGoalItemInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addGoalItem();
+    });
+    newCheckpointItemInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addCheckpointItem();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dayModal.classList.contains('active')) {
+        closeDayModal();
+      }
+    });
+
+    // ---------- init ----------
+    loadFromLocalStorage();
+    renderCalendar();
+  })();
+</script>
+</body>
+</html>
