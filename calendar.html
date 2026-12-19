@@ -63,10 +63,17 @@
     }
     .add-event-btn:hover { background: #0e2a4f; transform: scale(0.96); }
 
-    /* ─── CALENDAR LAYOUT ─── */
-    .calendar-grid {
-      display: flex; flex-direction: column; gap: 4px; margin-top: 4px;
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #94a3b8;
+      display: inline-block; margin-left: 4px;
     }
+    .sync-dot.syncing { background: #3b82f6; animation: pulse 1s infinite; }
+    .sync-dot.saved { background: #22c55e; }
+    .sync-dot.error { background: #ef4444; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+    /* CALENDAR LAYOUT */
+    .calendar-grid { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
     .day-names-row {
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
       margin-bottom: 2px;
@@ -105,7 +112,6 @@
 
     .day-number { font-weight: 500; font-size: 0.8rem; color: #123b4d; line-height: 1; }
 
-    /* Goal / checkpoint states */
     .day-cell.has-goals {
       background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
       border-color: rgba(249,115,22,0.35);
@@ -140,7 +146,7 @@
     .dot-goal { width: 5px; height: 5px; border-radius: 50%; background: #f97316; }
     .dot-check { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; }
 
-    /* ─── EVENTS LAYER ─── */
+    /* EVENTS LAYER */
     .events-layer {
       position: absolute; inset: 0;
       pointer-events: none;
@@ -148,7 +154,7 @@
       grid-template-columns: repeat(7, 1fr);
       grid-auto-rows: 18px;
       gap: 2px 4px;
-      padding-top: 28px; /* space for day number */
+      padding-top: 28px;
     }
 
     .event-bar {
@@ -168,7 +174,6 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
 
-    /* legend */
     .legend-row {
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
       margin-top: 10px; font-size: 0.62rem; color: #4a6b7d; opacity: 0.8;
@@ -249,7 +254,8 @@
 
     .footer-meta {
       margin-top: 10px; color: #487487; font-size: 0.6rem;
-      display: flex; justify-content: flex-end; opacity: 0.5;
+      display: flex; justify-content: space-between; opacity: 0.5;
+      flex-wrap: wrap; gap: 6px;
     }
 
     /* MODAL */
@@ -383,7 +389,6 @@
       font-size: 0.75rem; padding: 10px 0;
     }
 
-    /* Event form fields */
     .event-field { margin-bottom: 12px; }
     .event-field label {
       display: block; font-size: 0.68rem; color: #5b6e8c;
@@ -419,6 +424,57 @@
       box-shadow: 0 0 0 2px white, 0 0 0 4px #1e3c72;
     }
 
+    /* Auth screen */
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(145deg, #eef2f9, #dce8f0);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .auth-overlay.hidden { display: none; }
+    .auth-card {
+      background: white; border-radius: 2rem; padding: 2rem 1.8rem;
+      max-width: 400px; width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      text-align: center;
+    }
+    .auth-card h2 {
+      font-size: 1.8rem; font-weight: 400; font-style: italic;
+      color: #2c3e66; margin-bottom: 0.3rem;
+    }
+    .auth-card h2 i { color: #3b82f6; }
+    .auth-subtitle { font-size: 0.8rem; color: #5b6e8c; margin-bottom: 1.5rem; }
+    .auth-card input {
+      width: 100%; padding: 12px 16px; margin-bottom: 10px;
+      border: 1px solid #cbd5e1; border-radius: 50px;
+      font-family: inherit; font-size: 0.9rem;
+      background: #fafcff;
+    }
+    .auth-card input:focus {
+      outline: none; border-color: #3b82f6; background: white;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+    .auth-card button {
+      width: 100%; padding: 12px; border-radius: 50px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      font-size: 0.9rem; border: none; transition: 0.15s;
+    }
+    .auth-card .btn-primary { background: #1e3c72; color: white; }
+    .auth-card .btn-primary:hover { background: #0e2a4f; }
+    .auth-card .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .auth-card .btn-secondary {
+      background: #eef2f9; color: #1e3a5f; margin-top: 8px;
+    }
+    .auth-card .btn-secondary:hover { background: #e2e8f0; }
+    .auth-error {
+      color: #b91c1c; font-size: 0.78rem;
+      margin-top: 10px; min-height: 18px;
+    }
+    .auth-loading {
+      color: #3b82f6; font-size: 0.78rem;
+      margin-top: 8px;
+    }
+
     @media (max-width: 460px) {
       .calendar-app { padding: 10px 10px 14px; }
       .month-year h2 { font-size: 1rem; min-width: 80px; }
@@ -432,7 +488,28 @@
 </head>
 <body>
 
-<div class="calendar-app">
+<!-- ═══════════════ AUTH SCREEN ═══════════════ -->
+<div id="authScreen" class="auth-overlay">
+  <div class="auth-card">
+    <h2><i class="fas fa-calendar-check"></i> calendar</h2>
+    <p class="auth-subtitle" id="authSubtitle">Sign in to sync across devices</p>
+
+    <input type="email" id="authEmail" placeholder="Email" autocomplete="email" />
+    <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" />
+    <input type="password" id="authPasswordConfirm" placeholder="Confirm password"
+           style="display:none;" autocomplete="new-password" />
+
+    <button id="authPrimaryBtn" class="btn-primary" style="width:100%; padding:12px;">Log In</button>
+    <button id="authToggleBtn" class="btn-secondary" style="width:100%; padding:12px; margin-top:8px;">
+      Create an account
+    </button>
+
+    <div id="authError" class="auth-error"></div>
+    <div id="authLoading" class="auth-loading" style="display:none;">Please wait…</div>
+  </div>
+</div>
+
+<div class="calendar-app" id="mainApp" style="display:none;">
   <!-- header -->
   <div class="header">
     <div class="month-year">
@@ -445,6 +522,7 @@
         <a class="nav-btn back-link" href="index.html" title="Back to to-do">
           <i class="fas fa-arrow-left"></i> To-do
         </a>
+        <span class="sync-dot" id="syncDot" title="Cloud sync status"></span>
       </div>
     </div>
   </div>
@@ -488,10 +566,13 @@
     <div class="section-container" id="sectionContainer"></div>
   </div>
 
-  <div class="footer-meta">💾 Auto-saved · click a date for goals/checkpoints · click a bar to edit an event</div>
+  <div class="footer-meta">
+    <span>💾 Auto-synced to cloud · click a date for goals/checkpoints · click a bar to edit an event</span>
+    <span id="userLabel" style="font-weight:600;color:#1e3c72;"></span>
+  </div>
 </div>
 
-<!-- ═══ DAY MODAL (goals & checkpoints) ═══ -->
+<!-- ═══ DAY MODAL ═══ -->
 <div class="modal-overlay" id="dayModal">
   <div class="modal-card">
     <button class="modal-close" id="modalCloseBtn" title="Close"><i class="fas fa-times"></i></button>
@@ -537,7 +618,7 @@
   </div>
 </div>
 
-<!-- ═══ EVENT MODAL (date-range events) ═══ -->
+<!-- ═══ EVENT MODAL ═══ -->
 <div class="modal-overlay" id="eventModal">
   <div class="modal-card" style="max-width: 420px;">
     <button class="modal-close" id="eventModalCloseBtn" title="Close"><i class="fas fa-times"></i></button>
@@ -585,715 +666,971 @@
   </div>
 </div>
 
-<script>
-  (function() {
-    // ---------- state ----------
-    let currentYear = new Date().getFullYear();
-    let currentMonth = new Date().getMonth();
+<script type="module">
+  // ═══════════════════════════════════════════════════════════
+  // FIREBASE IMPORTS
+  // ═══════════════════════════════════════════════════════════
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    onAuthStateChanged, signOut
+  } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+  import {
+    getFirestore, doc, getDoc, setDoc, onSnapshot
+  } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
 
-    // Persisted data
-    let goalsData = {};
-    let checkpointsData = {};
-    let sectionsData = {};
-    let eventsData = []; // [{id, title, startDate, endDate, color}]
-    let sectionCounter = Date.now();
+  // ═══════════════════════════════════════════════════════════
+  // 🔥🔥🔥 SAME FIREBASE CONFIG AS index.html 🔥🔥🔥
+  // ═══════════════════════════════════════════════════════════
+  const firebaseConfig = {
+        apiKey: "AIzaSyATwfTsAiKnTIt6y1tr4fXRN-LOnS-FmCg",
+        authDomain: "to-do-3be56.firebaseapp.com",
+        projectId: "to-do-3be56",
+        storageBucket: "to-do-3be56.firebasestorage.app",
+        messagingSenderId: "399405431619",
+        appId: "1:399405431619:web:fd1125f29fcb0d69af4df6",
+        measurementId: "G-3T8JWEP186"
+    };
 
-    // Modal state
-    let modalDateStr = null;
-    let modalTab = 'goals';
-    let editingEventId = null;
-    let selectedEventColor = '#3b82f6';
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-    const EVENT_COLORS = [
-      { name: 'Red',    value: '#ef4444' },
-      { name: 'Orange', value: '#f97316' },
-      { name: 'Amber',  value: '#eab308' },
-      { name: 'Green',  value: '#22c55e' },
-      { name: 'Teal',   value: '#14b8a6' },
-      { name: 'Blue',   value: '#3b82f6' },
-      { name: 'Indigo', value: '#6366f1' },
-      { name: 'Purple', value: '#a855f7' },
-      { name: 'Pink',   value: '#ec4899' }
-    ];
+  // Old localStorage keys (for migration)
+  const LS_GOALS = 'prod_cal_goals_v2';
+  const LS_CHECKS = 'prod_cal_checkpoints';
+  const LS_SECTIONS = 'prod_cal_sections';
+  const LS_EVENTS = 'prod_cal_events_v2';
 
-    // DOM
-    const monthDisplay = document.getElementById('monthDisplay');
-    const calendarGrid = document.getElementById('calendarGrid');
-    const prevBtn = document.getElementById('prevMonthBtn');
-    const nextBtn = document.getElementById('nextMonthBtn');
-    const todayBtn = document.getElementById('todayBtn');
-    const addEventBtn = document.getElementById('addEventBtn');
-    const sectionContainer = document.getElementById('sectionContainer');
-    const addSectionBtn = document.getElementById('addSectionBtn');
-    const clearAllSectionsBtn = document.getElementById('clearAllSectionsBtn');
+  // ═══════════════════════════════════════════════════════════
+  // APP STATE
+  // ═══════════════════════════════════════════════════════════
+  let currentUser = null;
+  let unsubscribeSnapshot = null;
+  let suppressSnapshotRender = false;
+  let saveTimeout = null;
 
-    // Day modal refs
-    const dayModal = document.getElementById('dayModal');
-    const modalCloseBtn = document.getElementById('modalCloseBtn');
-    const modalDoneBtn = document.getElementById('modalDoneBtn');
-    const modalDayTitle = document.getElementById('modalDayTitle');
-    const modalDaySubtitle = document.getElementById('modalDaySubtitle');
-    const tabGoalsBtn = document.getElementById('tabGoalsBtn');
-    const tabCheckpointsBtn = document.getElementById('tabCheckpointsBtn');
-    const goalsTabCount = document.getElementById('goalsTabCount');
-    const checkpointsTabCount = document.getElementById('checkpointsTabCount');
-    const goalsPane = document.getElementById('goalsPane');
-    const checkpointsPane = document.getElementById('checkpointsPane');
-    const modalGoalsList = document.getElementById('modalGoalsList');
-    const modalCheckpointsList = document.getElementById('modalCheckpointsList');
-    const newGoalItemInput = document.getElementById('newGoalItemInput');
-    const newCheckpointItemInput = document.getElementById('newCheckpointItemInput');
-    const addGoalItemBtn = document.getElementById('addGoalItemBtn');
-    const addCheckpointItemBtn = document.getElementById('addCheckpointItemBtn');
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
 
-    // Event modal refs
-    const eventModal = document.getElementById('eventModal');
-    const eventModalCloseBtn = document.getElementById('eventModalCloseBtn');
-    const eventModalTitle = document.getElementById('eventModalTitle');
-    const eventTitleInput = document.getElementById('eventTitleInput');
-    const eventStartInput = document.getElementById('eventStartInput');
-    const eventEndInput = document.getElementById('eventEndInput');
-    const eventColorPicker = document.getElementById('eventColorPicker');
-    const eventDeleteBtn = document.getElementById('eventDeleteBtn');
-    const eventCancelBtn = document.getElementById('eventCancelBtn');
-    const eventSaveBtn = document.getElementById('eventSaveBtn');
+  // Data (synced to cloud under new fields — never touches tasks/weeklyGoals/notesSections)
+  let goalsData = {};
+  let checkpointsData = {};
+  let sectionsData = {};
+  let eventsData = [];
+  let sectionCounter = Date.now();
 
-    // ---------- storage ----------
-    function loadFromLocalStorage() {
-      try {
-        const rawGoals = localStorage.getItem('prod_cal_goals_v2');
-        if (rawGoals) goalsData = JSON.parse(rawGoals);
+  let modalDateStr = null;
+  let modalTab = 'goals';
+  let editingEventId = null;
+  let selectedEventColor = '#3b82f6';
 
-        const oldGoals = localStorage.getItem('prod_cal_goals');
-        if (oldGoals && !rawGoals) {
-          const oldParsed = JSON.parse(oldGoals);
-          goalsData = {};
-          Object.keys(oldParsed).forEach(date => {
-            const text = oldParsed[date];
-            if (text && typeof text === 'string' && text.trim()) {
-              goalsData[date] = [{ id: Date.now() + Math.random(), text, completed: false }];
+  const EVENT_COLORS = [
+    { name: 'Red',    value: '#ef4444' },
+    { name: 'Orange', value: '#f97316' },
+    { name: 'Amber',  value: '#eab308' },
+    { name: 'Green',  value: '#22c55e' },
+    { name: 'Teal',   value: '#14b8a6' },
+    { name: 'Blue',   value: '#3b82f6' },
+    { name: 'Indigo', value: '#6366f1' },
+    { name: 'Purple', value: '#a855f7' },
+    { name: 'Pink',   value: '#ec4899' }
+  ];
+
+  // ─── DOM ───
+  const authScreen = document.getElementById('authScreen');
+  const authSubtitle = document.getElementById('authSubtitle');
+  const authEmail = document.getElementById('authEmail');
+  const authPassword = document.getElementById('authPassword');
+  const authPasswordConfirm = document.getElementById('authPasswordConfirm');
+  const authPrimaryBtn = document.getElementById('authPrimaryBtn');
+  const authToggleBtn = document.getElementById('authToggleBtn');
+  const authError = document.getElementById('authError');
+  const authLoading = document.getElementById('authLoading');
+  const mainApp = document.getElementById('mainApp');
+  const syncDot = document.getElementById('syncDot');
+  const userLabel = document.getElementById('userLabel');
+
+  const monthDisplay = document.getElementById('monthDisplay');
+  const calendarGrid = document.getElementById('calendarGrid');
+  const prevBtn = document.getElementById('prevMonthBtn');
+  const nextBtn = document.getElementById('nextMonthBtn');
+  const todayBtn = document.getElementById('todayBtn');
+  const addEventBtn = document.getElementById('addEventBtn');
+  const sectionContainer = document.getElementById('sectionContainer');
+  const addSectionBtn = document.getElementById('addSectionBtn');
+  const clearAllSectionsBtn = document.getElementById('clearAllSectionsBtn');
+
+  const dayModal = document.getElementById('dayModal');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  const modalDoneBtn = document.getElementById('modalDoneBtn');
+  const modalDayTitle = document.getElementById('modalDayTitle');
+  const modalDaySubtitle = document.getElementById('modalDaySubtitle');
+  const tabGoalsBtn = document.getElementById('tabGoalsBtn');
+  const tabCheckpointsBtn = document.getElementById('tabCheckpointsBtn');
+  const goalsTabCount = document.getElementById('goalsTabCount');
+  const checkpointsTabCount = document.getElementById('checkpointsTabCount');
+  const goalsPane = document.getElementById('goalsPane');
+  const checkpointsPane = document.getElementById('checkpointsPane');
+  const modalGoalsList = document.getElementById('modalGoalsList');
+  const modalCheckpointsList = document.getElementById('modalCheckpointsList');
+  const newGoalItemInput = document.getElementById('newGoalItemInput');
+  const newCheckpointItemInput = document.getElementById('newCheckpointItemInput');
+  const addGoalItemBtn = document.getElementById('addGoalItemBtn');
+  const addCheckpointItemBtn = document.getElementById('addCheckpointItemBtn');
+
+  const eventModal = document.getElementById('eventModal');
+  const eventModalCloseBtn = document.getElementById('eventModalCloseBtn');
+  const eventModalTitle = document.getElementById('eventModalTitle');
+  const eventTitleInput = document.getElementById('eventTitleInput');
+  const eventStartInput = document.getElementById('eventStartInput');
+  const eventEndInput = document.getElementById('eventEndInput');
+  const eventColorPicker = document.getElementById('eventColorPicker');
+  const eventDeleteBtn = document.getElementById('eventDeleteBtn');
+  const eventCancelBtn = document.getElementById('eventCancelBtn');
+  const eventSaveBtn = document.getElementById('eventSaveBtn');
+
+  let authMode = 'login';
+
+  // ═══════════════════════════════════════════════════════════
+  // HELPERS
+  // ═══════════════════════════════════════════════════════════
+  function getMonthKey(year, month) {
+    return `${year}-${String(month + 1).padStart(2, '0')}`;
+  }
+  function formatDateKey(year, month, day) {
+    return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>]/g, m =>
+      m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+  }
+  function hasDayGoals(dateStr) {
+    const l = goalsData[dateStr];
+    return Array.isArray(l) && l.length > 0;
+  }
+  function hasCheckpoints(dateStr) {
+    const l = checkpointsData[dateStr];
+    return Array.isArray(l) && l.length > 0;
+  }
+  function dateToCol(dateStr, weekStartDate) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dateUTC = Date.UTC(y, m - 1, d);
+    const wsUTC = Date.UTC(
+      weekStartDate.getFullYear(), weekStartDate.getMonth(), weekStartDate.getDate()
+    );
+    return Math.max(0, Math.min(6, Math.round((dateUTC - wsUTC) / 86400000)));
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // SYNC INDICATOR
+  // ═══════════════════════════════════════════════════════════
+  function setSyncDot(state) {
+    syncDot.classList.remove('syncing', 'saved', 'error');
+    if (state) syncDot.classList.add(state);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // FIRESTORE — CLOUD SYNC (new calendar fields only)
+  // ═══════════════════════════════════════════════════════════
+  async function loadUserData(uid) {
+    try {
+      const userDoc = doc(db, 'users', uid);
+      const snap = await getDoc(userDoc);
+
+      if (snap.exists()) {
+        const data = snap.data();
+        // Only read calendar fields — DO NOT touch tasks/weeklyGoals/notesSections
+        goalsData = data.calGoals || {};
+        checkpointsData = data.calCheckpoints || {};
+        sectionsData = data.calSections || {};
+        eventsData = Array.isArray(data.calEvents) ? data.calEvents : [];
+
+        // If cloud is empty for calendar, try migrating old localStorage
+        const cloudCalEmpty =
+          Object.keys(goalsData).length === 0 &&
+          Object.keys(checkpointsData).length === 0 &&
+          Object.keys(sectionsData).length === 0 &&
+          eventsData.length === 0;
+
+        if (cloudCalEmpty) {
+          const migrated = await migrateLocalToCloud(uid);
+          if (migrated) {
+            const refreshed = await getDoc(userDoc);
+            if (refreshed.exists()) {
+              const d = refreshed.data();
+              goalsData = d.calGoals || {};
+              checkpointsData = d.calCheckpoints || {};
+              sectionsData = d.calSections || {};
+              eventsData = Array.isArray(d.calEvents) ? d.calEvents : [];
             }
-          });
-          localStorage.setItem('prod_cal_goals_v2', JSON.stringify(goalsData));
-        }
-
-        const rawChecks = localStorage.getItem('prod_cal_checkpoints');
-        if (rawChecks) checkpointsData = JSON.parse(rawChecks);
-
-        const rawSections = localStorage.getItem('prod_cal_sections');
-        if (rawSections) {
-          const parsed = JSON.parse(rawSections);
-          if (Array.isArray(parsed)) {
-            sectionsData = {};
-            sectionsData[getMonthKey(currentYear, currentMonth)] = parsed;
-          } else {
-            sectionsData = parsed;
           }
         }
-
-        const rawEvents = localStorage.getItem('prod_cal_events_v2');
-        if (rawEvents) eventsData = JSON.parse(rawEvents);
-      } catch (_) { /* ignore */ }
-    }
-
-    function saveGoals() { localStorage.setItem('prod_cal_goals_v2', JSON.stringify(goalsData)); }
-    function saveCheckpoints() { localStorage.setItem('prod_cal_checkpoints', JSON.stringify(checkpointsData)); }
-    function saveSections() { localStorage.setItem('prod_cal_sections', JSON.stringify(sectionsData)); }
-    function saveEvents() { localStorage.setItem('prod_cal_events_v2', JSON.stringify(eventsData)); }
-
-    // ---------- helpers ----------
-    function getMonthKey(year, month) {
-      return `${year}-${String(month + 1).padStart(2, '0')}`;
-    }
-    function formatDateKey(year, month, day) {
-      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    }
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>]/g, m =>
-        m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
-    }
-    function hasDayGoals(dateStr) {
-      const l = goalsData[dateStr];
-      return Array.isArray(l) && l.length > 0;
-    }
-    function hasCheckpoints(dateStr) {
-      const l = checkpointsData[dateStr];
-      return Array.isArray(l) && l.length > 0;
-    }
-
-    // Compute column index (0-6) of a date within a week starting on Sunday
-    function dateToCol(dateStr, weekStartDate) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dateUTC = Date.UTC(y, m - 1, d);
-      const wsUTC = Date.UTC(
-        weekStartDate.getFullYear(),
-        weekStartDate.getMonth(),
-        weekStartDate.getDate()
-      );
-      const diff = Math.round((dateUTC - wsUTC) / (1000 * 60 * 60 * 24));
-      return Math.max(0, Math.min(6, diff));
-    }
-
-    // ---------- render calendar ----------
-    function renderCalendar() {
-      const year = currentYear;
-      const month = currentMonth;
-      const today = new Date();
-      const todayStr = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
-
-      const monthName = new Date(year, month).toLocaleString('default', { month: 'long' });
-      monthDisplay.textContent = `${monthName} ${year}`;
-
-      renderSections();
-
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const numWeeks = Math.ceil((firstDay + daysInMonth) / 7);
-
-      const firstWeekStart = new Date(year, month, 1 - firstDay);
-      firstWeekStart.setHours(0, 0, 0, 0);
-
-      let html = '';
-
-      // Day names row
-      html += `<div class="day-names-row">`;
-      for (let d of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']) {
-        html += `<div class="day-name">${d}</div>`;
+      } else {
+        // Create doc with only calendar fields — index.html will add its own
+        goalsData = {}; checkpointsData = {}; sectionsData = {}; eventsData = [];
+        await setDoc(userDoc, {
+          calGoals: {}, calCheckpoints: {}, calSections: {}, calEvents: []
+        }, { merge: true });
       }
-      html += `</div>`;
 
-      // Week rows
-      for (let w = 0; w < numWeeks; w++) {
-        const weekStart = new Date(firstWeekStart);
-        weekStart.setDate(weekStart.getDate() + w * 7);
+      renderCalendar();
+      setSyncDot('saved');
+    } catch (err) {
+      console.error('Load error:', err);
+      setSyncDot('error');
+    }
+  }
 
-        html += `<div class="week-row" data-week="${w}">`;
-        for (let d = 0; d < 7; d++) {
-          const cellDate = new Date(weekStart);
-          cellDate.setDate(cellDate.getDate() + d);
-          const dateStr = formatDateKey(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
-          const inMonth = cellDate.getMonth() === month;
-          const isToday = dateStr === todayStr;
+  async function migrateLocalToCloud(uid) {
+    const localGoals = localStorage.getItem(LS_GOALS);
+    const localChecks = localStorage.getItem(LS_CHECKS);
+    const localSections = localStorage.getItem(LS_SECTIONS);
+    const localEvents = localStorage.getItem(LS_EVENTS);
 
-          const hasG = hasDayGoals(dateStr);
-          const hasC = hasCheckpoints(dateStr);
+    if (!localGoals && !localChecks && !localSections && !localEvents) return false;
 
-          let classes = 'day-cell';
-          if (!inMonth) classes += ' outside-month';
-          if (hasG && hasC) classes += ' has-both';
-          else if (hasG) classes += ' has-goals';
-          else if (hasC) classes += ' has-checkpoints';
-          if (isToday) classes += ' is-today';
+    try {
+      const goals = localGoals ? JSON.parse(localGoals) : {};
+      const checks = localChecks ? JSON.parse(localChecks) : {};
+      const sections = localSections ? JSON.parse(localSections) : {};
+      const events = localEvents ? JSON.parse(localEvents) : [];
 
-          html += `<div class="${classes}" data-date="${dateStr}">`;
-          html += `<div class="day-number">${cellDate.getDate()}</div>`;
-          if (hasG || hasC) {
-            html += `<div class="pin-indicators">`;
-            if (hasG) html += `<span class="dot-goal"></span>`;
-            if (hasC) html += `<span class="dot-check"></span>`;
-            html += `</div>`;
-          }
+      const hasAny =
+        Object.keys(goals).length ||
+        Object.keys(checks).length ||
+        Object.keys(sections).length ||
+        (Array.isArray(events) && events.length);
+
+      if (!hasAny) return false;
+
+      const confirmed = confirm(
+        `📦 Calendar data found on this device:\n\n` +
+        `• Goals: ${Object.keys(goals).length} day(s)\n` +
+        `• Checkpoints: ${Object.keys(checks).length} day(s)\n` +
+        `• Note sections: ${Object.keys(sections).length} month(s)\n` +
+        `• Events: ${Array.isArray(events) ? events.length : 0}\n\n` +
+        `Upload to your cloud account?\n` +
+        `(Your local data will be kept as backup.)`
+      );
+      if (!confirmed) return false;
+
+      const userDoc = doc(db, 'users', uid);
+      await setDoc(userDoc, {
+        calGoals: goals,
+        calCheckpoints: checks,
+        calSections: sections,
+        calEvents: Array.isArray(events) ? events : []
+      }, { merge: true });
+
+      return true;
+    } catch (e) {
+      console.warn('Migration error:', e);
+      return false;
+    }
+  }
+
+  function scheduleSave() {
+    if (!currentUser) return;
+    setSyncDot('syncing');
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => saveToCloud(), 500);
+  }
+
+  async function saveToCloud() {
+    if (!currentUser) return;
+    try {
+      suppressSnapshotRender = true;
+      const userDoc = doc(db, 'users', currentUser.uid);
+      // ONLY write calendar fields with merge — never touch tasks/weeklyGoals/notesSections
+      await setDoc(userDoc, {
+        calGoals: goalsData,
+        calCheckpoints: checkpointsData,
+        calSections: sectionsData,
+        calEvents: eventsData
+      }, { merge: true });
+      setSyncDot('saved');
+      setTimeout(() => { suppressSnapshotRender = false; }, 400);
+    } catch (err) {
+      console.error('Save error:', err);
+      setSyncDot('error');
+      suppressSnapshotRender = false;
+    }
+  }
+
+  function startRealtimeSync(uid) {
+    if (unsubscribeSnapshot) unsubscribeSnapshot();
+    const userDoc = doc(db, 'users', uid);
+    unsubscribeSnapshot = onSnapshot(userDoc, (snap) => {
+      if (!snap.exists()) return;
+      if (suppressSnapshotRender) return;
+      const data = snap.data();
+      goalsData = data.calGoals || {};
+      checkpointsData = data.calCheckpoints || {};
+      sectionsData = data.calSections || {};
+      eventsData = Array.isArray(data.calEvents) ? data.calEvents : [];
+      renderCalendar();
+    }, (err) => console.error('Snapshot error:', err));
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // AUTH
+  // ═══════════════════════════════════════════════════════════
+  function setAuthMode(mode) {
+    authMode = mode;
+    authError.textContent = '';
+    if (mode === 'login') {
+      authSubtitle.textContent = 'Sign in to sync across devices';
+      authPasswordConfirm.style.display = 'none';
+      authPrimaryBtn.textContent = 'Log In';
+      authToggleBtn.textContent = 'Create an account';
+      authPassword.autocomplete = 'current-password';
+    } else {
+      authSubtitle.textContent = 'Create a new account';
+      authPasswordConfirm.style.display = 'block';
+      authPrimaryBtn.textContent = 'Sign Up';
+      authToggleBtn.textContent = 'I already have an account';
+      authPassword.autocomplete = 'new-password';
+    }
+  }
+
+  authToggleBtn.addEventListener('click', () => {
+    setAuthMode(authMode === 'login' ? 'signup' : 'login');
+  });
+
+  function setAuthLoading(on) {
+    authPrimaryBtn.disabled = on;
+    authToggleBtn.disabled = on;
+    authLoading.style.display = on ? 'block' : 'none';
+  }
+
+  function friendlyAuthError(code, msg) {
+    const map = {
+      'auth/email-already-in-use': 'That email is already registered. Try logging in.',
+      'auth/invalid-email': 'Please enter a valid email address.',
+      'auth/weak-password': 'Password should be at least 6 characters.',
+      'auth/user-not-found': 'No account with that email. Try signing up.',
+      'auth/wrong-password': 'Incorrect password. Please try again.',
+      'auth/invalid-credential': 'Incorrect email or password.',
+      'auth/too-many-requests': 'Too many attempts. Try again later.',
+      'auth/network-request-failed': 'Network error. Check your connection.'
+    };
+    return map[code] || msg || 'Something went wrong.';
+  }
+
+  authPrimaryBtn.addEventListener('click', async () => {
+    authError.textContent = '';
+    const email = authEmail.value.trim();
+    const pass = authPassword.value;
+    const confirm = authPasswordConfirm.value;
+
+    if (!email || !pass) {
+      authError.textContent = 'Enter email and password.';
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      if (authMode === 'login') {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } else {
+        if (pass.length < 6) {
+          authError.textContent = 'Password must be at least 6 characters.';
+          setAuthLoading(false);
+          return;
+        }
+        if (pass !== confirm) {
+          authError.textContent = 'Passwords do not match.';
+          setAuthLoading(false);
+          return;
+        }
+        await createUserWithEmailAndPassword(auth, email, pass);
+      }
+    } catch (err) {
+      authError.textContent = friendlyAuthError(err.code, err.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  });
+
+  [authEmail, authPassword, authPasswordConfirm].forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') authPrimaryBtn.click();
+    });
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      if (userLabel) userLabel.textContent = user.email;
+      authScreen.classList.add('hidden');
+      mainApp.style.display = 'block';
+      await loadUserData(user.uid);
+      startRealtimeSync(user.uid);
+    } else {
+      currentUser = null;
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+      authScreen.classList.remove('hidden');
+      mainApp.style.display = 'none';
+    }
+  });
+
+  // ═══════════════════════════════════════════════════════════
+  // RENDER CALENDAR
+  // ═══════════════════════════════════════════════════════════
+  function renderCalendar() {
+    const year = currentYear;
+    const month = currentMonth;
+    const today = new Date();
+    const todayStr = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+    const monthName = new Date(year, month).toLocaleString('default', { month: 'long' });
+    monthDisplay.textContent = `${monthName} ${year}`;
+
+    renderSections();
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const numWeeks = Math.ceil((firstDay + daysInMonth) / 7);
+    const firstWeekStart = new Date(year, month, 1 - firstDay);
+    firstWeekStart.setHours(0, 0, 0, 0);
+
+    let html = '';
+    html += `<div class="day-names-row">`;
+    for (let d of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']) {
+      html += `<div class="day-name">${d}</div>`;
+    }
+    html += `</div>`;
+
+    for (let w = 0; w < numWeeks; w++) {
+      const weekStart = new Date(firstWeekStart);
+      weekStart.setDate(weekStart.getDate() + w * 7);
+
+      html += `<div class="week-row" data-week="${w}">`;
+      for (let d = 0; d < 7; d++) {
+        const cellDate = new Date(weekStart);
+        cellDate.setDate(cellDate.getDate() + d);
+        const dateStr = formatDateKey(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
+        const inMonth = cellDate.getMonth() === month;
+        const isToday = dateStr === todayStr;
+
+        const hasG = hasDayGoals(dateStr);
+        const hasC = hasCheckpoints(dateStr);
+
+        let classes = 'day-cell';
+        if (!inMonth) classes += ' outside-month';
+        if (hasG && hasC) classes += ' has-both';
+        else if (hasG) classes += ' has-goals';
+        else if (hasC) classes += ' has-checkpoints';
+        if (isToday) classes += ' is-today';
+
+        html += `<div class="${classes}" data-date="${dateStr}">`;
+        html += `<div class="day-number">${cellDate.getDate()}</div>`;
+        if (hasG || hasC) {
+          html += `<div class="pin-indicators">`;
+          if (hasG) html += `<span class="dot-goal"></span>`;
+          if (hasC) html += `<span class="dot-check"></span>`;
           html += `</div>`;
         }
-        html += `<div class="events-layer" data-week="${w}"></div>`;
         html += `</div>`;
       }
-
-      calendarGrid.innerHTML = html;
-
-      // Render events for each week
-      for (let w = 0; w < numWeeks; w++) {
-        const weekStart = new Date(firstWeekStart);
-        weekStart.setDate(weekStart.getDate() + w * 7);
-        const layer = calendarGrid.querySelector(`.events-layer[data-week="${w}"]`);
-        if (layer) renderWeekEvents(layer, weekStart);
-      }
-
-      // Day cell click handlers
-      calendarGrid.querySelectorAll('.day-cell').forEach(cell => {
-        cell.addEventListener('click', function() {
-          const dateKey = this.dataset.date;
-          if (dateKey) openDayModal(dateKey);
-        });
-      });
+      html += `<div class="events-layer" data-week="${w}"></div>`;
+      html += `</div>`;
     }
 
-    // ---------- render events for a week ----------
-    function renderWeekEvents(layer, weekStart) {
-      const weekRow = layer.parentElement;
-      const weekEnd = new Date(weekStart);
-      weekEnd.setDate(weekEnd.getDate() + 6);
+    calendarGrid.innerHTML = html;
 
-      const wsStr = formatDateKey(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate());
-      const weStr = formatDateKey(weekEnd.getFullYear(), weekEnd.getMonth(), weekEnd.getDate());
+    for (let w = 0; w < numWeeks; w++) {
+      const weekStart = new Date(firstWeekStart);
+      weekStart.setDate(weekStart.getDate() + w * 7);
+      const layer = calendarGrid.querySelector(`.events-layer[data-week="${w}"]`);
+      if (layer) renderWeekEvents(layer, weekStart);
+    }
 
-      // Filter events intersecting this week
-      const segments = [];
-      eventsData.forEach(ev => {
-        if (!ev.startDate || !ev.endDate) return;
-        if (ev.endDate < wsStr || ev.startDate > weStr) return;
-        const segStart = ev.startDate < wsStr ? wsStr : ev.startDate;
-        const segEnd   = ev.endDate   > weStr ? weStr : ev.endDate;
-        const startCol = dateToCol(segStart, weekStart);
-        const endCol   = dateToCol(segEnd,   weekStart);
-        segments.push({ event: ev, startCol, endCol });
+    calendarGrid.querySelectorAll('.day-cell').forEach(cell => {
+      cell.addEventListener('click', function() {
+        const dateKey = this.dataset.date;
+        if (dateKey) openDayModal(dateKey);
       });
+    });
+  }
 
-      if (!segments.length) {
-        weekRow.style.minHeight = '80px';
-        layer.innerHTML = '';
-        return;
-      }
+  function renderWeekEvents(layer, weekStart) {
+    const weekRow = layer.parentElement;
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
 
-      // Sort: earlier start first, then longer first
-      segments.sort((a, b) => {
-        if (a.startCol !== b.startCol) return a.startCol - b.startCol;
-        return (b.endCol - b.startCol) - (a.endCol - a.startCol);
-      });
+    const wsStr = formatDateKey(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate());
+    const weStr = formatDateKey(weekEnd.getFullYear(), weekEnd.getMonth(), weekEnd.getDate());
 
-      // Greedy lane assignment
-      const lanes = [];
-      segments.forEach(seg => {
-        let lane = 0;
-        while (true) {
-          if (!lanes[lane]) lanes[lane] = [];
-          const conflict = lanes[lane].some(e =>
-            !(seg.endCol < e.startCol || seg.startCol > e.endCol)
-          );
-          if (!conflict) {
-            lanes[lane].push(seg);
-            seg.lane = lane;
-            break;
-          }
-          lane++;
-        }
-      });
+    const segments = [];
+    eventsData.forEach(ev => {
+      if (!ev.startDate || !ev.endDate) return;
+      if (ev.endDate < wsStr || ev.startDate > weStr) return;
+      const segStart = ev.startDate < wsStr ? wsStr : ev.startDate;
+      const segEnd   = ev.endDate   > weStr ? weStr : ev.endDate;
+      const startCol = dateToCol(segStart, weekStart);
+      const endCol   = dateToCol(segEnd,   weekStart);
+      segments.push({ event: ev, startCol, endCol });
+    });
 
-      // Adjust week-row height
-      const laneCount = lanes.length;
-      const neededHeight = 28 + laneCount * 20 + 8; // topOffset + lanes + padding
-      weekRow.style.minHeight = Math.max(80, neededHeight) + 'px';
-
-      // Render bars
+    if (!segments.length) {
+      weekRow.style.minHeight = '80px';
       layer.innerHTML = '';
-      segments.forEach(seg => {
-        const bar = document.createElement('div');
-        bar.className = 'event-bar';
-        bar.style.gridColumn = `${seg.startCol + 1} / ${seg.endCol + 2}`;
-        bar.style.gridRow = `${seg.lane + 1}`;
-        bar.style.background = seg.event.color || '#3b82f6';
-        bar.textContent = seg.event.title;
-        bar.title = `${seg.event.title}\n${seg.event.startDate} → ${seg.event.endDate}`;
-        bar.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openEventModal(seg.event.id);
-        });
-        layer.appendChild(bar);
-      });
+      return;
     }
 
-    // ---------- sections ----------
-    function getCurrentSections() {
-      const key = getMonthKey(currentYear, currentMonth);
-      if (!sectionsData[key]) sectionsData[key] = [];
-      return sectionsData[key];
-    }
+    segments.sort((a, b) => {
+      if (a.startCol !== b.startCol) return a.startCol - b.startCol;
+      return (b.endCol - b.startCol) - (a.endCol - a.startCol);
+    });
 
-    function renderSections() {
-      const sections = getCurrentSections();
-      sectionContainer.innerHTML = '';
-      if (sections.length === 0) {
-        sectionContainer.innerHTML = '<div style="color:#6a8b9b; padding: 8px 0; font-size:0.8rem; text-align:center;">No sections. Click "Section" to add.</div>';
-        return;
-      }
-      sections.forEach((sec, idx) => {
-        const div = document.createElement('div');
-        div.className = 'section-item';
-
-        const titleBar = document.createElement('div');
-        titleBar.className = 'section-title-bar';
-        const titleInput = document.createElement('input');
-        titleInput.type = 'text';
-        titleInput.placeholder = 'Section title';
-        titleInput.value = sec.title || '';
-        titleInput.addEventListener('input', function() {
-          sections[idx].title = this.value;
-          saveSections();
-        });
-        const removeBtn = document.createElement('button');
-        removeBtn.className = 'remove-section';
-        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
-        removeBtn.addEventListener('click', function() {
-          sections.splice(idx, 1);
-          if (sections.length === 0) delete sectionsData[getMonthKey(currentYear, currentMonth)];
-          saveSections();
-          renderSections();
-        });
-        titleBar.appendChild(titleInput);
-        titleBar.appendChild(removeBtn);
-        div.appendChild(titleBar);
-
-        const toolbar = document.createElement('div');
-        toolbar.className = 'section-toolbar';
-        const cmds = [
-          { cmd: 'bold', icon: '<b>B</b>' },
-          { cmd: 'italic', icon: '<i>I</i>' },
-          { cmd: 'underline', icon: '<u>U</u>' },
-          { sep: true },
-          { cmd: 'insertUnorderedList', icon: '<i class="fas fa-list-ul"></i>' },
-          { cmd: 'insertOrderedList', icon: '<i class="fas fa-list-ol"></i>' },
-          { sep: true },
-          { cmd: 'removeFormat', icon: '<i class="fas fa-eraser"></i>' }
-        ];
-        cmds.forEach(item => {
-          if (item.sep) {
-            const sep = document.createElement('span');
-            sep.className = 'sep';
-            toolbar.appendChild(sep);
-            return;
-          }
-          const btn = document.createElement('button');
-          btn.innerHTML = item.icon;
-          btn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const content = div.querySelector('.section-content');
-            content.focus();
-            document.execCommand(item.cmd, false, null);
-            setTimeout(() => {
-              sections[idx].content = content.innerHTML;
-              saveSections();
-            }, 50);
-          });
-          toolbar.appendChild(btn);
-        });
-        div.appendChild(toolbar);
-
-        const content = document.createElement('div');
-        content.className = 'section-content';
-        content.contentEditable = true;
-        content.innerHTML = sec.content || '';
-        content.addEventListener('input', function() {
-          sections[idx].content = this.innerHTML;
-          saveSections();
-        });
-        div.appendChild(content);
-        sectionContainer.appendChild(div);
-      });
-    }
-
-    function addNewSection() {
-      const sections = getCurrentSections();
-      sections.push({ id: ++sectionCounter, title: `Section ${sections.length + 1}`, content: '' });
-      saveSections();
-      renderSections();
-      const items = sectionContainer.querySelectorAll('.section-item');
-      if (items.length > 0) {
-        const last = items[items.length - 1];
-        const input = last.querySelector('.section-title-bar input');
-        if (input) setTimeout(() => input.focus(), 50);
-      }
-    }
-
-    function clearAllSections() {
-      const key = getMonthKey(currentYear, currentMonth);
-      if (sectionsData[key] && sectionsData[key].length > 0) {
-        if (confirm('Delete all sections for this month?')) {
-          delete sectionsData[key];
-          saveSections();
-          renderSections();
-        }
-      }
-    }
-
-    // ---------- day modal ----------
-    function openDayModal(dateStr) {
-      closeEventModal();
-      modalDateStr = dateStr;
-      modalTab = 'goals';
-      switchModalTab('goals');
-
-      const d = new Date(dateStr + 'T12:00:00');
-      modalDayTitle.textContent = d.toLocaleDateString('default', {
-        weekday: 'long', day: 'numeric', month: 'short'
-      });
-      modalDaySubtitle.textContent = d.toLocaleDateString('default', {
-        year: 'numeric', month: 'long', day: 'numeric'
-      });
-
-      renderModalLists();
-      dayModal.classList.add('active');
-    }
-
-    function closeDayModal() {
-      dayModal.classList.remove('active');
-      modalDateStr = null;
-    }
-
-    function switchModalTab(tab) {
-      modalTab = tab;
-      if (tab === 'goals') {
-        tabGoalsBtn.classList.add('active-goals');
-        tabCheckpointsBtn.classList.remove('active-checkpoints');
-        goalsPane.style.display = 'block';
-        checkpointsPane.style.display = 'none';
-        setTimeout(() => newGoalItemInput.focus(), 50);
-      } else {
-        tabCheckpointsBtn.classList.add('active-checkpoints');
-        tabGoalsBtn.classList.remove('active-goals');
-        goalsPane.style.display = 'none';
-        checkpointsPane.style.display = 'block';
-        setTimeout(() => newCheckpointItemInput.focus(), 50);
-      }
-    }
-
-    function renderModalLists() {
-      if (!modalDateStr) return;
-      const goals = goalsData[modalDateStr] || [];
-      const checks = checkpointsData[modalDateStr] || [];
-
-      goalsTabCount.textContent = goals.length;
-      checkpointsTabCount.textContent = checks.length;
-
-      if (!goals.length) {
-        modalGoalsList.innerHTML = '<li class="modal-empty">No goals yet. Add one below.</li>';
-      } else {
-        modalGoalsList.innerHTML = '';
-        goals.forEach((g, idx) => {
-          const li = document.createElement('li');
-          li.className = `modal-item goal-item ${g.completed ? 'is-done' : ''}`;
-          li.innerHTML = `
-            <span class="item-icon"><i class="fas fa-bullseye"></i></span>
-            <input type="checkbox" ${g.completed ? 'checked' : ''}>
-            <input type="text" value="${escapeHtml(g.text)}" placeholder="goal text">
-            <button class="remove-item"><i class="fas fa-trash-alt"></i></button>
-          `;
-          const chk = li.querySelector('input[type="checkbox"]');
-          const txt = li.querySelector('input[type="text"]');
-          const rm  = li.querySelector('.remove-item');
-          chk.addEventListener('change', () => {
-            g.completed = chk.checked;
-            li.classList.toggle('is-done', chk.checked);
-            saveGoals();
-          });
-          txt.addEventListener('input', () => { g.text = txt.value; saveGoals(); });
-          rm.addEventListener('click', () => {
-            goals.splice(idx, 1);
-            if (!goals.length) delete goalsData[modalDateStr];
-            saveGoals();
-            renderModalLists();
-            renderCalendar();
-          });
-          modalGoalsList.appendChild(li);
-        });
-      }
-
-      if (!checks.length) {
-        modalCheckpointsList.innerHTML = '<li class="modal-empty">No checkpoints yet. Add one below.</li>';
-      } else {
-        modalCheckpointsList.innerHTML = '';
-        checks.forEach((c, idx) => {
-          const li = document.createElement('li');
-          li.className = `modal-item checkpoint-item ${c.completed ? 'is-done' : ''}`;
-          li.innerHTML = `
-            <span class="item-icon"><i class="fas fa-flag-checkered"></i></span>
-            <input type="checkbox" ${c.completed ? 'checked' : ''}>
-            <input type="text" value="${escapeHtml(c.text)}" placeholder="checkpoint text">
-            <button class="remove-item"><i class="fas fa-trash-alt"></i></button>
-          `;
-          const chk = li.querySelector('input[type="checkbox"]');
-          const txt = li.querySelector('input[type="text"]');
-          const rm  = li.querySelector('.remove-item');
-          chk.addEventListener('change', () => {
-            c.completed = chk.checked;
-            if (c.completed) c.completedOn = new Date().toISOString().slice(0, 10);
-            else delete c.completedOn;
-            li.classList.toggle('is-done', chk.checked);
-            saveCheckpoints();
-          });
-          txt.addEventListener('input', () => { c.text = txt.value; saveCheckpoints(); });
-          rm.addEventListener('click', () => {
-            checks.splice(idx, 1);
-            if (!checks.length) delete checkpointsData[modalDateStr];
-            saveCheckpoints();
-            renderModalLists();
-            renderCalendar();
-          });
-          modalCheckpointsList.appendChild(li);
-        });
-      }
-    }
-
-    function addGoalItem() {
-      const text = newGoalItemInput.value.trim();
-      if (!text || !modalDateStr) return;
-      if (!goalsData[modalDateStr]) goalsData[modalDateStr] = [];
-      goalsData[modalDateStr].push({ id: Date.now() + Math.random(), text, completed: false });
-      newGoalItemInput.value = '';
-      saveGoals();
-      renderModalLists();
-      renderCalendar();
-    }
-
-    function addCheckpointItem() {
-      const text = newCheckpointItemInput.value.trim();
-      if (!text || !modalDateStr) return;
-      if (!checkpointsData[modalDateStr]) checkpointsData[modalDateStr] = [];
-      checkpointsData[modalDateStr].push({ id: Date.now() + Math.random(), text, completed: false });
-      newCheckpointItemInput.value = '';
-      saveCheckpoints();
-      renderModalLists();
-      renderCalendar();
-    }
-
-    // ---------- event modal ----------
-    function renderColorPicker() {
-      eventColorPicker.innerHTML = '';
-      EVENT_COLORS.forEach(c => {
-        const swatch = document.createElement('button');
-        swatch.type = 'button';
-        swatch.className = 'color-swatch' + (selectedEventColor === c.value ? ' selected' : '');
-        swatch.style.background = c.value;
-        swatch.title = c.name;
-        swatch.addEventListener('click', () => {
-          selectedEventColor = c.value;
-          renderColorPicker();
-        });
-        eventColorPicker.appendChild(swatch);
-      });
-    }
-
-    function openEventModal(eventId, defaultDate) {
-      closeDayModal();
-      editingEventId = eventId || null;
-
-      if (eventId) {
-        const ev = eventsData.find(e => e.id === eventId);
-        if (!ev) return;
-        eventTitleInput.value = ev.title || '';
-        eventStartInput.value = ev.startDate || '';
-        eventEndInput.value = ev.endDate || '';
-        selectedEventColor = ev.color || '#3b82f6';
-        eventDeleteBtn.style.display = 'inline-block';
-        eventModalTitle.textContent = 'Edit Event';
-      } else {
-        const def = defaultDate || formatDateKey(
-          new Date().getFullYear(), new Date().getMonth(), new Date().getDate()
+    const lanes = [];
+    segments.forEach(seg => {
+      let lane = 0;
+      while (true) {
+        if (!lanes[lane]) lanes[lane] = [];
+        const conflict = lanes[lane].some(e =>
+          !(seg.endCol < e.startCol || seg.startCol > e.endCol)
         );
-        eventTitleInput.value = '';
-        eventStartInput.value = def;
-        eventEndInput.value = def;
-        selectedEventColor = '#3b82f6';
-        eventDeleteBtn.style.display = 'none';
-        eventModalTitle.textContent = 'New Event';
-      }
-
-      renderColorPicker();
-      eventModal.classList.add('active');
-      setTimeout(() => eventTitleInput.focus(), 60);
-    }
-
-    function closeEventModal() {
-      eventModal.classList.remove('active');
-      editingEventId = null;
-    }
-
-    function saveEvent() {
-      const title = eventTitleInput.value.trim();
-      let startDate = eventStartInput.value;
-      let endDate = eventEndInput.value;
-
-      if (!title) { alert('Please enter a title.'); eventTitleInput.focus(); return; }
-      if (!startDate || !endDate) { alert('Please pick start and end dates.'); return; }
-
-      if (endDate < startDate) {
-        const tmp = startDate; startDate = endDate; endDate = tmp;
-      }
-
-      if (editingEventId) {
-        const ev = eventsData.find(e => e.id === editingEventId);
-        if (ev) {
-          ev.title = title;
-          ev.startDate = startDate;
-          ev.endDate = endDate;
-          ev.color = selectedEventColor;
+        if (!conflict) {
+          lanes[lane].push(seg);
+          seg.lane = lane;
+          break;
         }
-      } else {
-        eventsData.push({
-          id: Date.now() + Math.random(),
-          title, startDate, endDate, color: selectedEventColor
-        });
-      }
-
-      saveEvents();
-      closeEventModal();
-      renderCalendar();
-    }
-
-    function deleteEvent() {
-      if (!editingEventId) return;
-      if (!confirm('Delete this event?')) return;
-      eventsData = eventsData.filter(e => e.id !== editingEventId);
-      saveEvents();
-      closeEventModal();
-      renderCalendar();
-    }
-
-    // ---------- navigation ----------
-    function goPrevMonth() {
-      currentMonth--;
-      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-      renderCalendar();
-    }
-    function goNextMonth() {
-      currentMonth++;
-      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-      renderCalendar();
-    }
-    function goToday() {
-      const now = new Date();
-      currentYear = now.getFullYear();
-      currentMonth = now.getMonth();
-      renderCalendar();
-    }
-
-    // ---------- event listeners ----------
-    prevBtn.addEventListener('click', goPrevMonth);
-    nextBtn.addEventListener('click', goNextMonth);
-    todayBtn.addEventListener('click', goToday);
-    addSectionBtn.addEventListener('click', addNewSection);
-    clearAllSectionsBtn.addEventListener('click', clearAllSections);
-
-    // Day modal
-    modalCloseBtn.addEventListener('click', closeDayModal);
-    modalDoneBtn.addEventListener('click', closeDayModal);
-    dayModal.addEventListener('click', (e) => { if (e.target === dayModal) closeDayModal(); });
-    tabGoalsBtn.addEventListener('click', () => switchModalTab('goals'));
-    tabCheckpointsBtn.addEventListener('click', () => switchModalTab('checkpoints'));
-    addGoalItemBtn.addEventListener('click', addGoalItem);
-    addCheckpointItemBtn.addEventListener('click', addCheckpointItem);
-    newGoalItemInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addGoalItem(); });
-    newCheckpointItemInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addCheckpointItem(); });
-
-    // Event modal
-    addEventBtn.addEventListener('click', () => openEventModal(null));
-    eventModalCloseBtn.addEventListener('click', closeEventModal);
-    eventCancelBtn.addEventListener('click', closeEventModal);
-    eventSaveBtn.addEventListener('click', saveEvent);
-    eventDeleteBtn.addEventListener('click', deleteEvent);
-    eventModal.addEventListener('click', (e) => { if (e.target === eventModal) closeEventModal(); });
-    eventTitleInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') saveEvent(); });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (eventModal.classList.contains('active')) closeEventModal();
-        else if (dayModal.classList.contains('active')) closeDayModal();
+        lane++;
       }
     });
 
-    // ---------- init ----------
-    loadFromLocalStorage();
+    const laneCount = lanes.length;
+    const neededHeight = 28 + laneCount * 20 + 8;
+    weekRow.style.minHeight = Math.max(80, neededHeight) + 'px';
+
+    layer.innerHTML = '';
+    segments.forEach(seg => {
+      const bar = document.createElement('div');
+      bar.className = 'event-bar';
+      bar.style.gridColumn = `${seg.startCol + 1} / ${seg.endCol + 2}`;
+      bar.style.gridRow = `${seg.lane + 1}`;
+      bar.style.background = seg.event.color || '#3b82f6';
+      bar.textContent = seg.event.title;
+      bar.title = `${seg.event.title}\n${seg.event.startDate} → ${seg.event.endDate}`;
+      bar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openEventModal(seg.event.id);
+      });
+      layer.appendChild(bar);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // SECTIONS
+  // ═══════════════════════════════════════════════════════════
+  function getCurrentSections() {
+    const key = getMonthKey(currentYear, currentMonth);
+    if (!sectionsData[key]) sectionsData[key] = [];
+    return sectionsData[key];
+  }
+
+  function renderSections() {
+    const sections = getCurrentSections();
+    sectionContainer.innerHTML = '';
+    if (sections.length === 0) {
+      sectionContainer.innerHTML = '<div style="color:#6a8b9b; padding: 8px 0; font-size:0.8rem; text-align:center;">No sections. Click "Section" to add.</div>';
+      return;
+    }
+    sections.forEach((sec, idx) => {
+      const div = document.createElement('div');
+      div.className = 'section-item';
+
+      const titleBar = document.createElement('div');
+      titleBar.className = 'section-title-bar';
+      const titleInput = document.createElement('input');
+      titleInput.type = 'text';
+      titleInput.placeholder = 'Section title';
+      titleInput.value = sec.title || '';
+      titleInput.addEventListener('input', function() {
+        sections[idx].title = this.value;
+        scheduleSave();
+      });
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'remove-section';
+      removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+      removeBtn.addEventListener('click', function() {
+        sections.splice(idx, 1);
+        if (sections.length === 0) delete sectionsData[getMonthKey(currentYear, currentMonth)];
+        scheduleSave();
+        renderSections();
+      });
+      titleBar.appendChild(titleInput);
+      titleBar.appendChild(removeBtn);
+      div.appendChild(titleBar);
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'section-toolbar';
+      const cmds = [
+        { cmd: 'bold', icon: '<b>B</b>' },
+        { cmd: 'italic', icon: '<i>I</i>' },
+        { cmd: 'underline', icon: '<u>U</u>' },
+        { sep: true },
+        { cmd: 'insertUnorderedList', icon: '<i class="fas fa-list-ul"></i>' },
+        { cmd: 'insertOrderedList', icon: '<i class="fas fa-list-ol"></i>' },
+        { sep: true },
+        { cmd: 'removeFormat', icon: '<i class="fas fa-eraser"></i>' }
+      ];
+      cmds.forEach(item => {
+        if (item.sep) {
+          const sep = document.createElement('span');
+          sep.className = 'sep';
+          toolbar.appendChild(sep);
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.innerHTML = item.icon;
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const content = div.querySelector('.section-content');
+          content.focus();
+          document.execCommand(item.cmd, false, null);
+          setTimeout(() => {
+            sections[idx].content = content.innerHTML;
+            scheduleSave();
+          }, 50);
+        });
+        toolbar.appendChild(btn);
+      });
+      div.appendChild(toolbar);
+
+      const content = document.createElement('div');
+      content.className = 'section-content';
+      content.contentEditable = true;
+      content.innerHTML = sec.content || '';
+      content.addEventListener('input', function() {
+        sections[idx].content = this.innerHTML;
+        scheduleSave();
+      });
+      div.appendChild(content);
+      sectionContainer.appendChild(div);
+    });
+  }
+
+  function addNewSection() {
+    const sections = getCurrentSections();
+    sections.push({ id: ++sectionCounter, title: `Section ${sections.length + 1}`, content: '' });
+    scheduleSave();
+    renderSections();
+    const items = sectionContainer.querySelectorAll('.section-item');
+    if (items.length > 0) {
+      const last = items[items.length - 1];
+      const input = last.querySelector('.section-title-bar input');
+      if (input) setTimeout(() => input.focus(), 50);
+    }
+  }
+
+  function clearAllSections() {
+    const key = getMonthKey(currentYear, currentMonth);
+    if (sectionsData[key] && sectionsData[key].length > 0) {
+      if (confirm('Delete all sections for this month?')) {
+        delete sectionsData[key];
+        scheduleSave();
+        renderSections();
+      }
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // DAY MODAL
+  // ═══════════════════════════════════════════════════════════
+  function openDayModal(dateStr) {
+    closeEventModal();
+    modalDateStr = dateStr;
+    modalTab = 'goals';
+    switchModalTab('goals');
+
+    const d = new Date(dateStr + 'T12:00:00');
+    modalDayTitle.textContent = d.toLocaleDateString('default', {
+      weekday: 'long', day: 'numeric', month: 'short'
+    });
+    modalDaySubtitle.textContent = d.toLocaleDateString('default', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    renderModalLists();
+    dayModal.classList.add('active');
+  }
+
+  function closeDayModal() {
+    dayModal.classList.remove('active');
+    modalDateStr = null;
+  }
+
+  function switchModalTab(tab) {
+    modalTab = tab;
+    if (tab === 'goals') {
+      tabGoalsBtn.classList.add('active-goals');
+      tabCheckpointsBtn.classList.remove('active-checkpoints');
+      goalsPane.style.display = 'block';
+      checkpointsPane.style.display = 'none';
+      setTimeout(() => newGoalItemInput.focus(), 50);
+    } else {
+      tabCheckpointsBtn.classList.add('active-checkpoints');
+      tabGoalsBtn.classList.remove('active-goals');
+      goalsPane.style.display = 'none';
+      checkpointsPane.style.display = 'block';
+      setTimeout(() => newCheckpointItemInput.focus(), 50);
+    }
+  }
+
+  function renderModalLists() {
+    if (!modalDateStr) return;
+    const goals = goalsData[modalDateStr] || [];
+    const checks = checkpointsData[modalDateStr] || [];
+
+    goalsTabCount.textContent = goals.length;
+    checkpointsTabCount.textContent = checks.length;
+
+    if (!goals.length) {
+      modalGoalsList.innerHTML = '<li class="modal-empty">No goals yet. Add one below.</li>';
+    } else {
+      modalGoalsList.innerHTML = '';
+      goals.forEach((g, idx) => {
+        const li = document.createElement('li');
+        li.className = `modal-item goal-item ${g.completed ? 'is-done' : ''}`;
+        li.innerHTML = `
+          <span class="item-icon"><i class="fas fa-bullseye"></i></span>
+          <input type="checkbox" ${g.completed ? 'checked' : ''}>
+          <input type="text" value="${escapeHtml(g.text)}" placeholder="goal text">
+          <button class="remove-item"><i class="fas fa-trash-alt"></i></button>
+        `;
+        const chk = li.querySelector('input[type="checkbox"]');
+        const txt = li.querySelector('input[type="text"]');
+        const rm  = li.querySelector('.remove-item');
+        chk.addEventListener('change', () => {
+          g.completed = chk.checked;
+          li.classList.toggle('is-done', chk.checked);
+          scheduleSave();
+        });
+        txt.addEventListener('input', () => { g.text = txt.value; scheduleSave(); });
+        rm.addEventListener('click', () => {
+          goals.splice(idx, 1);
+          if (!goals.length) delete goalsData[modalDateStr];
+          scheduleSave();
+          renderModalLists();
+          renderCalendar();
+        });
+        modalGoalsList.appendChild(li);
+      });
+    }
+
+    if (!checks.length) {
+      modalCheckpointsList.innerHTML = '<li class="modal-empty">No checkpoints yet. Add one below.</li>';
+    } else {
+      modalCheckpointsList.innerHTML = '';
+      checks.forEach((c, idx) => {
+        const li = document.createElement('li');
+        li.className = `modal-item checkpoint-item ${c.completed ? 'is-done' : ''}`;
+        li.innerHTML = `
+          <span class="item-icon"><i class="fas fa-flag-checkered"></i></span>
+          <input type="checkbox" ${c.completed ? 'checked' : ''}>
+          <input type="text" value="${escapeHtml(c.text)}" placeholder="checkpoint text">
+          <button class="remove-item"><i class="fas fa-trash-alt"></i></button>
+        `;
+        const chk = li.querySelector('input[type="checkbox"]');
+        const txt = li.querySelector('input[type="text"]');
+        const rm  = li.querySelector('.remove-item');
+        chk.addEventListener('change', () => {
+          c.completed = chk.checked;
+          if (c.completed) c.completedOn = new Date().toISOString().slice(0, 10);
+          else delete c.completedOn;
+          li.classList.toggle('is-done', chk.checked);
+          scheduleSave();
+        });
+        txt.addEventListener('input', () => { c.text = txt.value; scheduleSave(); });
+        rm.addEventListener('click', () => {
+          checks.splice(idx, 1);
+          if (!checks.length) delete checkpointsData[modalDateStr];
+          scheduleSave();
+          renderModalLists();
+          renderCalendar();
+        });
+        modalCheckpointsList.appendChild(li);
+      });
+    }
+  }
+
+  function addGoalItem() {
+    const text = newGoalItemInput.value.trim();
+    if (!text || !modalDateStr) return;
+    if (!goalsData[modalDateStr]) goalsData[modalDateStr] = [];
+    goalsData[modalDateStr].push({ id: Date.now() + Math.random(), text, completed: false });
+    newGoalItemInput.value = '';
+    scheduleSave();
+    renderModalLists();
     renderCalendar();
-  })();
+  }
+
+  function addCheckpointItem() {
+    const text = newCheckpointItemInput.value.trim();
+    if (!text || !modalDateStr) return;
+    if (!checkpointsData[modalDateStr]) checkpointsData[modalDateStr] = [];
+    checkpointsData[modalDateStr].push({ id: Date.now() + Math.random(), text, completed: false });
+    newCheckpointItemInput.value = '';
+    scheduleSave();
+    renderModalLists();
+    renderCalendar();
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // EVENT MODAL
+  // ═══════════════════════════════════════════════════════════
+  function renderColorPicker() {
+    eventColorPicker.innerHTML = '';
+    EVENT_COLORS.forEach(c => {
+      const swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'color-swatch' + (selectedEventColor === c.value ? ' selected' : '');
+      swatch.style.background = c.value;
+      swatch.title = c.name;
+      swatch.addEventListener('click', () => {
+        selectedEventColor = c.value;
+        renderColorPicker();
+      });
+      eventColorPicker.appendChild(swatch);
+    });
+  }
+
+  function openEventModal(eventId, defaultDate) {
+    closeDayModal();
+    editingEventId = eventId || null;
+
+    if (eventId) {
+      const ev = eventsData.find(e => e.id === eventId);
+      if (!ev) return;
+      eventTitleInput.value = ev.title || '';
+      eventStartInput.value = ev.startDate || '';
+      eventEndInput.value = ev.endDate || '';
+      selectedEventColor = ev.color || '#3b82f6';
+      eventDeleteBtn.style.display = 'inline-block';
+      eventModalTitle.textContent = 'Edit Event';
+    } else {
+      const def = defaultDate || formatDateKey(
+        new Date().getFullYear(), new Date().getMonth(), new Date().getDate()
+      );
+      eventTitleInput.value = '';
+      eventStartInput.value = def;
+      eventEndInput.value = def;
+      selectedEventColor = '#3b82f6';
+      eventDeleteBtn.style.display = 'none';
+      eventModalTitle.textContent = 'New Event';
+    }
+
+    renderColorPicker();
+    eventModal.classList.add('active');
+    setTimeout(() => eventTitleInput.focus(), 60);
+  }
+
+  function closeEventModal() {
+    eventModal.classList.remove('active');
+    editingEventId = null;
+  }
+
+  function saveEvent() {
+    const title = eventTitleInput.value.trim();
+    let startDate = eventStartInput.value;
+    let endDate = eventEndInput.value;
+
+    if (!title) { alert('Please enter a title.'); eventTitleInput.focus(); return; }
+    if (!startDate || !endDate) { alert('Please pick start and end dates.'); return; }
+
+    if (endDate < startDate) {
+      const tmp = startDate; startDate = endDate; endDate = tmp;
+    }
+
+    if (editingEventId) {
+      const ev = eventsData.find(e => e.id === editingEventId);
+      if (ev) {
+        ev.title = title;
+        ev.startDate = startDate;
+        ev.endDate = endDate;
+        ev.color = selectedEventColor;
+      }
+    } else {
+      eventsData.push({
+        id: Date.now() + Math.random(),
+        title, startDate, endDate, color: selectedEventColor
+      });
+    }
+
+    scheduleSave();
+    closeEventModal();
+    renderCalendar();
+  }
+
+  function deleteEvent() {
+    if (!editingEventId) return;
+    if (!confirm('Delete this event?')) return;
+    eventsData = eventsData.filter(e => e.id !== editingEventId);
+    scheduleSave();
+    closeEventModal();
+    renderCalendar();
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // NAVIGATION
+  // ═══════════════════════════════════════════════════════════
+  function goPrevMonth() {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  }
+  function goNextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderCalendar();
+  }
+  function goToday() {
+    const now = new Date();
+    currentYear = now.getFullYear();
+    currentMonth = now.getMonth();
+    renderCalendar();
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // EVENT LISTENERS
+  // ═══════════════════════════════════════════════════════════
+  prevBtn.addEventListener('click', goPrevMonth);
+  nextBtn.addEventListener('click', goNextMonth);
+  todayBtn.addEventListener('click', goToday);
+  addSectionBtn.addEventListener('click', addNewSection);
+  clearAllSectionsBtn.addEventListener('click', clearAllSections);
+
+  modalCloseBtn.addEventListener('click', closeDayModal);
+  modalDoneBtn.addEventListener('click', closeDayModal);
+  dayModal.addEventListener('click', (e) => { if (e.target === dayModal) closeDayModal(); });
+  tabGoalsBtn.addEventListener('click', () => switchModalTab('goals'));
+  tabCheckpointsBtn.addEventListener('click', () => switchModalTab('checkpoints'));
+  addGoalItemBtn.addEventListener('click', addGoalItem);
+  addCheckpointItemBtn.addEventListener('click', addCheckpointItem);
+  newGoalItemInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addGoalItem(); });
+  newCheckpointItemInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addCheckpointItem(); });
+
+  addEventBtn.addEventListener('click', () => openEventModal(null));
+  eventModalCloseBtn.addEventListener('click', closeEventModal);
+  eventCancelBtn.addEventListener('click', closeEventModal);
+  eventSaveBtn.addEventListener('click', saveEvent);
+  eventDeleteBtn.addEventListener('click', deleteEvent);
+  eventModal.addEventListener('click', (e) => { if (e.target === eventModal) closeEventModal(); });
+  eventTitleInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') saveEvent(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (eventModal.classList.contains('active')) closeEventModal();
+      else if (dayModal.classList.contains('active')) closeDayModal();
+    }
+  });
+
+  // Init auth mode
+  setAuthMode('login');
 </script>
 </body>
 </html>
