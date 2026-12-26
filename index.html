@@ -614,7 +614,7 @@
         <i class="fas fa-graduation-cap"></i>
         <span class="countdown-label">GATE ECE</span>
         <span class="countdown-days" id="countdownDays">—</span>
-        <span class="countdown-unit">days left</span>
+        <span class="countdown-unit">left</span>
         <span class="countdown-date">13 Feb 2027</span>
     </div>
 
@@ -865,8 +865,8 @@
     function updateDaysLeftInMonth() {
         const { year, month, day } = getCurrentISTDate();
         const daysInMonth = new Date(year, parseInt(month), 0).getDate();
-        // document.getElementById("daysCountdownNumber").innerText =
-        //     Math.max(0, daysInMonth - parseInt(day));
+        document.getElementById("daysCountdownNumber").innerText =
+            Math.max(0, daysInMonth - parseInt(day));
     }
 
     function updateHoursLeftToday() {
@@ -880,7 +880,7 @@
         const examDate = new Date('2027-02-13T00:00:00+05:30');
         const diffMs = examDate - now;
         const diffDays = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-        countdownDays.textContent = diffDays;
+        // countdownDays.textContent = diffDays;
     }
 
     function getDayCompletionPercent(dateStr) {
@@ -1789,53 +1789,45 @@
         }
     });
     
+
   (function() {
-    // 1. Change the label text from "days left" to "weeks left"
-    const labelEl = document.querySelector('#daysCountdownNumber')
-      ?.closest('.stat-card')
-      ?.querySelector('.stat-label');
-    if (labelEl) {
-      labelEl.innerHTML = '<i class="far fa-calendar-alt"></i> weeks left';
-    }
+    // Update the GATE ECE countdown banner as weeks + days
+    function renderGateCountdown() {
+      const el = document.getElementById('countdownDays');
+      if (!el) return;
 
-    // 2. Compute weeks + days left in the current month and write it
-    function renderWeeksLeft() {
-      const valueEl = document.getElementById('daysCountdownNumber');
-      if (!valueEl) return;
-
-      // IST date parts
       const now = new Date();
-      const fmt = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric', month: '2-digit', day: '2-digit'
-      });
-      const parts = fmt.formatToParts(now);
-      const get = t => parts.find(p => p.type === t).value;
-      const year = parseInt(get('year'));
-      const month = parseInt(get('month'));
-      const day = parseInt(get('day'));
+      const examDate = new Date('2027-02-13T00:00:00+05:30');
+      const diffMs = examDate - now;
 
-      const daysInMonth = new Date(year, month, 0).getDate();
-      const daysLeft = Math.max(0, daysInMonth - day);
-      const weeks = Math.floor(daysLeft / 7);
-      const remDays = daysLeft % 7;
+      if (diffMs <= 0) {
+        el.textContent = '0d';
+        return;
+      }
 
-      valueEl.innerText = weeks > 0 ? `${weeks}w ${remDays}d` : `${remDays}d`;
+      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const weeks = Math.floor(totalDays / 7);
+      const days = totalDays % 7;
+
+      el.textContent = weeks > 0 ? `${weeks}w ${days}d` : `${days}d`;
     }
 
-    // 3. Run immediately, then keep it fresh
-    renderWeeksLeft();
-    setInterval(renderWeeksLeft, 60000);
+    // Run immediately
+    renderGateCountdown();
 
-    // 4. Also re-run whenever the app becomes visible (login → main app)
+    // Keep it fresh every minute (matches existing timer cadence)
+    setInterval(renderGateCountdown, 60000);
+
+    // Re-run as soon as the main app becomes visible after login
     const app = document.getElementById('mainApp');
     if (app) {
       const obs = new MutationObserver(() => {
-        if (app.style.display !== 'none') renderWeeksLeft();
+        if (app.style.display !== 'none') renderGateCountdown();
       });
       obs.observe(app, { attributes: true, attributeFilter: ['style'] });
     }
   })();
+
 </script>
 </body>
 </html>
