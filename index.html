@@ -865,8 +865,8 @@
     function updateDaysLeftInMonth() {
         const { year, month, day } = getCurrentISTDate();
         const daysInMonth = new Date(year, parseInt(month), 0).getDate();
-        document.getElementById("daysCountdownNumber").innerText =
-            Math.max(0, daysInMonth - parseInt(day));
+        // document.getElementById("daysCountdownNumber").innerText =
+        //     Math.max(0, daysInMonth - parseInt(day));
     }
 
     function updateHoursLeftToday() {
@@ -1788,6 +1788,54 @@
             goTodayWeek();
         }
     });
+    
+  (function() {
+    // 1. Change the label text from "days left" to "weeks left"
+    const labelEl = document.querySelector('#daysCountdownNumber')
+      ?.closest('.stat-card')
+      ?.querySelector('.stat-label');
+    if (labelEl) {
+      labelEl.innerHTML = '<i class="far fa-calendar-alt"></i> weeks left';
+    }
+
+    // 2. Compute weeks + days left in the current month and write it
+    function renderWeeksLeft() {
+      const valueEl = document.getElementById('daysCountdownNumber');
+      if (!valueEl) return;
+
+      // IST date parts
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+      const parts = fmt.formatToParts(now);
+      const get = t => parts.find(p => p.type === t).value;
+      const year = parseInt(get('year'));
+      const month = parseInt(get('month'));
+      const day = parseInt(get('day'));
+
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const daysLeft = Math.max(0, daysInMonth - day);
+      const weeks = Math.floor(daysLeft / 7);
+      const remDays = daysLeft % 7;
+
+      valueEl.innerText = weeks > 0 ? `${weeks}w ${remDays}d` : `${remDays}d`;
+    }
+
+    // 3. Run immediately, then keep it fresh
+    renderWeeksLeft();
+    setInterval(renderWeeksLeft, 60000);
+
+    // 4. Also re-run whenever the app becomes visible (login → main app)
+    const app = document.getElementById('mainApp');
+    if (app) {
+      const obs = new MutationObserver(() => {
+        if (app.style.display !== 'none') renderWeeksLeft();
+      });
+      obs.observe(app, { attributes: true, attributeFilter: ['style'] });
+    }
+  })();
 </script>
 </body>
 </html>
